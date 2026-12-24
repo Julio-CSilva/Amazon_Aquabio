@@ -18,7 +18,12 @@ export default [
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
-            globals: { ...globals.browser, ...globals.es2021 },
+            globals: {
+                ...globals.browser,
+                ...globals.es2021,
+                __APP_VERSION__: "readonly",
+                __DATA_GENERATED_AT__: "readonly",
+            },
             parserOptions: {
                 ecmaFeatures: { jsx: true },
             },

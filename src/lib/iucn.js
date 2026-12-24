@@ -32,18 +32,18 @@ export const CODIGOS_IUCN = [
 export const CODIGOS_AMEACADOS = ["VU", "EN", "CR"];
 
 const PALETA = {
-    NE: { base: "#9c9889", escuro: "#57544a", tinta: "#ffffff" },
-    DD: { base: "#d1d1c6", escuro: "#9c9889", tinta: "#1a1917" },
-    LC: { base: "#60c659", escuro: "#2f8b34", tinta: "#0b2b0d" },
-    NT: { base: "#cce226", escuro: "#8ba516", tinta: "#1d2603" },
-    VU: { base: "#f9e814", escuro: "#c9a90a", tinta: "#2b2403" },
-    EN: { base: "#fc7f3f", escuro: "#c9531a", tinta: "#2d1103" },
+    NE: { base: "#6b685e", escuro: "#4a4840", tinta: "#ffffff" },
+    DD: { base: "#d1d1c6", escuro: "#a8a496", tinta: "#1a1917" },
+    LC: { base: "#24822e", escuro: "#1a6122", tinta: "#ffffff" },
+    NT: { base: "#cce226", escuro: "#9bb314", tinta: "#1a2103" },
+    VU: { base: "#f9e814", escuro: "#d6b50c", tinta: "#241e02" },
+    EN: { base: "#c94a0e", escuro: "#9c3608", tinta: "#ffffff" },
     CR: { base: "#d81e05", escuro: "#961503", tinta: "#ffffff" },
     EW: { base: "#3f3f46", escuro: "#18181b", tinta: "#ffffff" },
     EX: { base: "#18181b", escuro: "#000000", tinta: "#ffffff" },
 };
 
-const PADRAO = { base: "#9c9889", escuro: "#57544a", tinta: "#ffffff" };
+const PADRAO = { base: "#6b685e", escuro: "#4a4840", tinta: "#ffffff" };
 
 function paleta(status) {
     return PALETA[String(status ?? "").toUpperCase()] ?? PADRAO;

@@ -17,6 +17,15 @@ export function milhar(valor, idioma = "pt") {
     return Number(valor).toLocaleString(idioma === "en" ? "en-US" : "pt-BR");
 }
 
+/** Ordinal localizado: "1ª" em português, "1st"/"2nd"/"3rd"/"4th" em inglês. */
+export function ordinal(n, idioma = "pt") {
+    if (idioma === "pt") return `${n}ª`;
+    const mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+    const sufixos = { 1: "st", 2: "nd", 3: "rd" };
+    return `${n}${sufixos[n % 10] || "th"}`;
+}
+
 /**
  * Parte de um nome científico o que vai em itálico do que não vai.
  *

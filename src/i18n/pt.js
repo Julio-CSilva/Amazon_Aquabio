@@ -98,6 +98,7 @@ export default {
         legendaCarrossel: "Espécies do acervo",
 
         roleta: {
+            roledescription: "carrossel",
             rotulo: "Roleta das espécies do acervo",
             pausar: "Pausar a roleta",
             retomar: "Retomar a roleta",
@@ -119,6 +120,7 @@ export default {
         ocorrencia: "1 ocorrência",
         carregando: "Carregando o mapa…",
         erro: "Não foi possível carregar os pontos de ocorrência.",
+        erroModulo: "Não foi possível carregar o módulo do mapa.",
     },
 
     metodologia: {
@@ -175,7 +177,10 @@ export default {
         selecionada: "1 amostra selecionada",
         nenhumaSelecionada: "Nenhuma amostra selecionada",
         limpar: "Limpar seleção",
+        adicionarTodos: "Adicionar todos",
         selecionarTodasDa: "Selecionar todas as amostras de {especie}",
+        buscar: "Filtrar por espécie ou SRA…",
+        nenhumResultado: "Nenhuma espécie ou amostra encontrada.",
     },
 
     visualizador: {
@@ -208,6 +213,8 @@ export default {
         carregandoGrafico: "Carregando gráfico…",
         carregandoAnalise: "Carregando análise…",
         erroTitulo: "Não foi possível carregar os dados da análise.",
+        erroModulo: "Não foi possível carregar o módulo do gráfico.",
+        tentarNovamente: "Tentar novamente",
     },
 
     pesquisadores: {
@@ -235,6 +242,8 @@ export default {
             ti: "TI & Bioinformática",
         },
         buscar: "Buscar pesquisador, área ou instituição…",
+        filtrosLabel: "Filtrar pesquisadores por categoria",
+        bioDescricao: "Biografia acadêmica e links de {nome}",
         nenhumEncontrado: "Nenhum pesquisador encontrado para esta busca.",
         limparBusca: "Limpar busca",
     },
@@ -250,6 +259,7 @@ export default {
         enviando: "Enviando…",
         sucesso: "Mensagem enviada com sucesso!",
         erro: "Erro ao enviar a mensagem. Tente novamente.",
+        erroCampos: "Preencha nome, e-mail e mensagem válidos.",
         naoConfigurado: "O envio de mensagens não está configurado neste ambiente.",
         autor: "Jorge Estefano Santana de Souza",
         funcao: "(autor correspondente)",
@@ -273,7 +283,8 @@ export default {
         apoio: "Apoio Institucional",
         apoioDesc: "Instituições e centros de pesquisa que viabilizam e integram o projeto",
         criadores: "Desenvolvedores",
-        direitos: "Todos os Direitos Reservados",
+        direitos: "Pesquisa acadêmica — reprodução permitida com citação; vedada venda e treinamento de IA",
+        licenca: "Licença de Pesquisa (NC · Sem IA)",
         ultimaAtualizacao: "Última atualização dos dados",
         versao: "Versão",
     },

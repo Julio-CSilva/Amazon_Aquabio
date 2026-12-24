@@ -81,6 +81,7 @@ export default {
         legendaCarrossel: "Species in the collection",
 
         roleta: {
+            roledescription: "carousel",
             rotulo: "Carousel of the species in the collection",
             pausar: "Pause the carousel",
             retomar: "Resume the carousel",
@@ -102,6 +103,7 @@ export default {
         ocorrencia: "1 occurrence",
         carregando: "Loading the map…",
         erro: "Could not load the occurrence points.",
+        erroModulo: "Could not load the map module.",
     },
 
     metodologia: {
@@ -158,7 +160,10 @@ export default {
         selecionada: "1 sample selected",
         nenhumaSelecionada: "No samples selected",
         limpar: "Clear selection",
+        adicionarTodos: "Add all",
         selecionarTodasDa: "Select every sample of {especie}",
+        buscar: "Filter by species or SRA…",
+        nenhumResultado: "No species or sample matches your filter.",
     },
 
     visualizador: {
@@ -191,6 +196,8 @@ export default {
         carregandoGrafico: "Loading chart…",
         carregandoAnalise: "Loading analysis…",
         erroTitulo: "Could not load the analysis data.",
+        erroModulo: "Could not load the chart module.",
+        tentarNovamente: "Try again",
     },
 
     pesquisadores: {
@@ -218,6 +225,8 @@ export default {
             ti: "IT & Bioinformatics",
         },
         buscar: "Search researcher, field, or institution…",
+        filtrosLabel: "Filter researchers by category",
+        bioDescricao: "Academic biography and links for {nome}",
         nenhumEncontrado: "No researchers found for this search.",
         limparBusca: "Clear search",
     },
@@ -233,6 +242,7 @@ export default {
         enviando: "Sending…",
         sucesso: "Message sent successfully!",
         erro: "Error sending the message. Try again.",
+        erroCampos: "Please fill in a valid name, email, and message.",
         naoConfigurado: "Message sending is not configured in this environment.",
         autor: "Jorge Estefano Santana de Souza",
         funcao: "(corresponding author)",
@@ -256,7 +266,8 @@ export default {
         apoio: "Institutional Support",
         apoioDesc: "Institutions and research centers that enable and support the project",
         criadores: "Developers",
-        direitos: "All Rights Reserved",
+        direitos: "Academic research — reproduction permitted with attribution; commercial sale and AI training prohibited",
+        licenca: "Research License (NC · No-AI)",
         ultimaAtualizacao: "Last data update",
         versao: "Version",
     },

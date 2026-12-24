@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { asset, variante } from "@/lib/assets";
 import manifesto from "@/data/imagens.json";
@@ -34,10 +35,13 @@ export function Figura({
     altura,
     tamanhos = "100vw",
     prioridade = false,
+    onError,
     ...resto
 }) {
+    const [srcFalhou, setSrcFalhou] = useState(null);
     const entrada = manifesto[src];
     const url = asset(src);
+    const usarOriginal = srcFalhou === src;
 
     const comum = {
         alt,
@@ -52,8 +56,8 @@ export function Figura({
         ...resto,
     };
 
-    if (!entrada?.larguras?.length) {
-        return <img src={url} {...comum} />;
+    if (!entrada?.larguras?.length || !entrada?.formatos?.length || usarOriginal) {
+        return <img src={url} onError={onError} {...comum} />;
     }
 
     const srcSet = (formato) =>
@@ -67,7 +71,14 @@ export function Figura({
             {entrada.formatos.includes("webp") && (
                 <source type="image/webp" srcSet={srcSet("webp")} sizes={tamanhos} />
             )}
-            <img src={url} {...comum} />
+            <img
+                src={url}
+                {...comum}
+                onError={(evento) => {
+                    setSrcFalhou(src);
+                    onError?.(evento);
+                }}
+            />
         </picture>
     );
 }

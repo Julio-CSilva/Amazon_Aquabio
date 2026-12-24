@@ -6,14 +6,8 @@ const CHAVE_ARMAZENAMENTO = "aquabio:tema";
 
 /** O valor que `tokens.css` espera em `<html data-theme>`. */
 const ATRIBUTO = { escuro: "dark", claro: "light" };
+const COR_BARRA = { escuro: "#041614", claro: "#f2f2f2" };
 
-/**
- * Tema inicial.
- *
- * O escuro é o padrão e não consulta `prefers-color-scheme`: "Águas Escuras" é a
- * identidade do site, não uma preferência de conforto. O claro existe para quem
- * pedir — e a escolha, uma vez feita, é respeitada em todas as visitas.
- */
 function temaInicial() {
     if (typeof window === "undefined") return "escuro";
     try {
@@ -30,6 +24,8 @@ export function ProvedorDeTema({ children }) {
 
     useEffect(() => {
         document.documentElement.dataset.theme = ATRIBUTO[tema];
+        const metaTema = document.querySelector('meta[name="theme-color"]');
+        if (metaTema) metaTema.setAttribute("content", COR_BARRA[tema]);
         try {
             window.localStorage.setItem(CHAVE_ARMAZENAMENTO, tema);
         } catch {
