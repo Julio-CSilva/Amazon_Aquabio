@@ -43,6 +43,24 @@ export function ContactPage() {
 
     const enviar = async (evento) => {
         evento.preventDefault();
+        if (estado === "enviando" || !formulario.current) return;
+
+        const dados = new FormData(formulario.current);
+        // Honeypot anti-spam: bots tendem a preencher campos ocultos.
+        if (String(dados.get("website") || "").trim() !== "") {
+            setEstado("sucesso");
+            formulario.current.reset();
+            return;
+        }
+
+        const nome = String(dados.get("name") || "").trim();
+        const email = String(dados.get("email") || "").trim();
+        const mensagem = String(dados.get("message") || "").trim();
+        if (!nome || !email || !mensagem) {
+            setEstado("validacao");
+            return;
+        }
+
         if (!CONFIGURADO) {
             setEstado("naoConfigurado");
             return;
@@ -81,8 +99,24 @@ export function ContactPage() {
                     </h1>
 
                     <form ref={formulario} onSubmit={enviar} className="mt-6 space-y-4">
+                        <div className="sr-only" aria-hidden="true">
+                            <label htmlFor="contact-website">Website</label>
+                            <input
+                                id="contact-website"
+                                name="website"
+                                type="text"
+                                tabIndex={-1}
+                                autoComplete="off"
+                            />
+                        </div>
                         <Campo id="nome" rotulo={t("contato.nome")}>
-                            <Input id="nome" name="name" required autoComplete="name" />
+                            <Input
+                                id="nome"
+                                name="name"
+                                required
+                                maxLength={120}
+                                autoComplete="name"
+                            />
                         </Campo>
                         <Campo id="email" rotulo={t("contato.email")}>
                             <Input
@@ -90,6 +124,7 @@ export function ContactPage() {
                                 name="email"
                                 type="email"
                                 required
+                                maxLength={160}
                                 autoComplete="email"
                             />
                         </Campo>
@@ -97,11 +132,18 @@ export function ContactPage() {
                             <Input
                                 id="instituicao"
                                 name="instituicao"
+                                maxLength={160}
                                 autoComplete="organization"
                             />
                         </Campo>
                         <Campo id="mensagem" rotulo={t("contato.mensagem")}>
-                            <Textarea id="mensagem" name="message" required rows={6} />
+                            <Textarea
+                                id="mensagem"
+                                name="message"
+                                required
+                                maxLength={3000}
+                                rows={6}
+                            />
                         </Campo>
 
                         <Button type="submit" disabled={estado === "enviando"} className="gap-2">
@@ -119,6 +161,9 @@ export function ContactPage() {
                         )}
                         {estado === "erro" && (
                             <span className="text-danger">{t("contato.erro")}</span>
+                        )}
+                        {estado === "validacao" && (
+                            <span className="text-danger">{t("contato.erroCampos")}</span>
                         )}
                         {estado === "naoConfigurado" && (
                             <span className="text-danger">{t("contato.naoConfigurado")}</span>

@@ -1,4 +1,4 @@
-import { createHashRouter, Navigate } from "react-router-dom";
+import { createHashRouter, Navigate } from "react-router";
 import { Layout } from "./Layout";
 import { ErroDeRota } from "./ErroDeRota";
 import { HomePage } from "@/pages/HomePage";

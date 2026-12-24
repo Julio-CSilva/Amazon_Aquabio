@@ -1,4 +1,3 @@
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProvedorDeIdioma } from "@/i18n/provider";
 import { ProvedorDeTema } from "@/theme/provider";
 
@@ -9,9 +8,7 @@ import { ProvedorDeTema } from "@/theme/provider";
 export function Providers({ children }) {
     return (
         <ProvedorDeTema>
-            <ProvedorDeIdioma>
-                <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-            </ProvedorDeIdioma>
+            <ProvedorDeIdioma>{children}</ProvedorDeIdioma>
         </ProvedorDeTema>
     );
 }

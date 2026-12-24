@@ -6,7 +6,6 @@ import { FaGithub } from "react-icons/fa";
 import { ArrowUpRight } from "lucide-react";
 import { asset } from "@/lib/assets";
 import { useIdioma } from "@/i18n/contexto";
-import { useAnalise } from "@/features/analises/dados";
 
 const APOIADORES = [
     {
@@ -56,26 +55,21 @@ const DESENVOLVEDORES = [
     { nome: "Gabriel V.", github: "https://github.com/Gabrienzo" },
 ];
 
-const VERSAO = import.meta.env.VITE_APP_VERSION ?? "1.6.6";
+const VERSAO =
+    import.meta.env.VITE_APP_VERSION ||
+    (typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "1.6.6");
+const GERADO_EM =
+    typeof __DATA_GENERATED_AT__ !== "undefined" ? __DATA_GENERATED_AT__ : null;
 
 export function Footer() {
     const { t, idioma } = useIdioma();
     const ano = new Date().getFullYear();
 
-    /**
-     * A data de atualização dos dados vem do próprio dado.
-     *
-     * Antes era uma constante no componente (`"2025/08/26"`) que ninguém lembrava
-     * de mexer: o rodapé anunciava agosto de 2025 enquanto os JSON traziam
-     * `meta.gerado_em` de agosto de 2026. O pipeline já carimba a data em cada
-     * arquivo que gera — ler dali é o que mantém as duas coisas verdadeiras ao
-     * mesmo tempo. `sintenia` já é buscado pela página; reusar o cache de
-     * `useAnalise` não custa requisição nova.
-     */
-    const { dados } = useAnalise("sintenia");
-    const geradoEm = dados?.meta?.gerado_em;
-    const atualizacao = geradoEm
-        ? new Date(geradoEm).toLocaleDateString(idioma === "pt" ? "pt-BR" : "en-US", {
+    // A data dos dados é injetada em tempo de build pelo `vite.config.js` a
+    // partir de `public/data/sintenia.json`, evitando baixar 67 KB em toda
+    // página só para mostrar a data no rodapé.
+    const atualizacao = GERADO_EM
+        ? new Date(GERADO_EM).toLocaleDateString(idioma === "pt" ? "pt-BR" : "en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
@@ -163,7 +157,18 @@ export function Footer() {
                             </p>
                         )}
                         <p>
-                            © {ano} {t("site.nome")} — {t("rodape.direitos")} by BioME.
+                            © {ano} {t("site.nome")} — BioME (IMD/UFRN).{" "}
+                            <a
+                                href="https://github.com/Julio-CSilva/Amazon_Aquabio/blob/main/LICENSE"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                            >
+                                {t("rodape.licenca")}
+                            </a>
+                        </p>
+                        <p className="max-w-md text-[0.7rem] text-fg-subtle md:ml-auto">
+                            {t("rodape.direitos")}
                         </p>
                     </div>
                 </div>

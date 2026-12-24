@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { Hero } from "@/features/hero/Hero";
 import { Mitogenome } from "@/features/mitogenome/Mitogenome";
 import { Stats } from "@/features/stats/Stats";

@@ -3,6 +3,7 @@ import { Pause, Play, ChevronDown, ChevronUp } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useIdioma } from "@/i18n/contexto";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { autorDaFoto, nomeComum } from "@/lib/especies";
 import { Figura } from "@/components/ui/figura";
 import {
@@ -155,26 +156,23 @@ function Placa({ indice, especie, idioma }) {
 
 export function RoletaDeEspecies({ especies, idioma, className }) {
     const { t } = useIdioma();
+    const reduzido = useReducedMotion();
 
     const total = especies.length;
 
     const palco = useRef(null);
     const raio = useRef(504);
 
-    /**
-     * A posição é um float FORA do React, e nunca é normalizada de volta.
-     *
-     * Envolvê-la em [0, total) no meio de um tween faria o arco saltar. Ela
-     * cresce sem limite: a uma casa a cada 3.3 s são ~9,5 milhões de posições
-     * por ano, longe de qualquer borda de precisão. Só o *deslocamento* é
-     * envolvido, na hora de pintar.
-     */
     const estado = useRef({ posicao: 0 });
     const modo = useRef("deriva");
     const focoRef = useRef(0);
 
     const [emFoco, setEmFoco] = useState(0);
-    const [pausado, setPausado] = useState(false);
+    const [pausado, setPausado] = useState(() => reduzido);
+    const pausadoRef = useRef(pausado);
+    useEffect(() => {
+        pausadoRef.current = pausado;
+    }, [pausado]);
 
     /**
      * A pessoa está conduzindo a roleta?
@@ -354,7 +352,7 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
 
             const retomarDeriva = () => {
                 retomada?.kill();
-                if (pausado) return;
+                if (pausadoRef.current) return;
                 modo.current = "deriva";
                 alvoDeGesto = null;
                 setConduzindo(false);
@@ -448,11 +446,17 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
                 irPara(indice);
             };
 
-            // Vale para toque também: sem hover, tocar numa placa é o único jeito
-            // de escolhê-la sem os galões.
+            // Vale para toque também: sem hover, tocar numa placa traz o item ao
+            // centro e retoma a deriva após 3s (se não estiver pausado).
             const aoClicar = (evento) => {
                 const indice = escolherSobOPonteiro(evento.clientY);
-                if (indice !== null) irPara(indice);
+                if (indice !== null) {
+                    irPara(indice);
+                    if (!temPonteiro) {
+                        retomada?.kill();
+                        retomada = gsap.delayedCall(3.0, retomarDeriva);
+                    }
+                }
             };
 
             // `pointerleave` no PALCO, não na placa: passar de uma placa para a
@@ -563,7 +567,7 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
 
             medir();
             pintar();
-            if (!pausado) deriva.play();
+            if (!pausadoRef.current) deriva.play();
 
             return () => {
                 observador.disconnect();
@@ -581,7 +585,7 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
                 acoes.current = {};
             };
         },
-        { scope: palco, dependencies: [total, pausado, alvoPara] },
+        { scope: palco, dependencies: [total, alvoPara] },
     );
 
     // As placas montadas mudam a cada passo; o arco precisa ser repintado com as
@@ -612,10 +616,12 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
     const alternarPausa = () => {
         setPausado((atual) => {
             const proximo = !atual;
-            // A cena é remontada por `pausado` estar nas dependências do
-            // `useGSAP`, mas a timeline corrente precisa parar já — senão ela
-            // continua andando até o efeito ser refeito.
-            if (proximo) acoes.current.deriva?.pause();
+            pausadoRef.current = proximo;
+            if (proximo) {
+                acoes.current.deriva?.pause();
+            } else {
+                acoes.current.retomarDeriva?.();
+            }
             return proximo;
         });
     };
@@ -656,7 +662,7 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
                 ref={palco}
                 tabIndex={0}
                 role="region"
-                aria-roledescription="carrossel"
+                aria-roledescription={t("stats.roleta.roledescription")}
                 aria-label={t("stats.roleta.rotulo")}
                 onKeyDown={aoTeclar}
                 style={{ perspective: `${PERSPECTIVA}px` }}
@@ -731,6 +737,7 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
                             ? t("stats.roleta.retomar")
                             : t("stats.roleta.pausar")
                     }
+                    pressionado={pausado}
                     onClick={alternarPausa}
                 >
                     {pausado ? (
@@ -755,12 +762,13 @@ export function RoletaDeEspecies({ especies, idioma, className }) {
     );
 }
 
-function BotaoDaRoleta({ rotulo, onClick, children }) {
+function BotaoDaRoleta({ rotulo, pressionado, onClick, children }) {
     return (
         <button
             type="button"
             onClick={onClick}
             aria-label={rotulo}
+            aria-pressed={pressionado}
             title={rotulo}
             className={cn(
                 "grid size-8 place-items-center rounded-full border border-border bg-card text-fg-muted",

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useIdioma } from "@/i18n/contexto";
 
 export function NotFoundPage() {

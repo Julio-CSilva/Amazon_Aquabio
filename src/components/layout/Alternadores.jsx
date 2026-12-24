@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ import { useTema } from "@/theme/contexto";
  */
 export function AlternadorDeIdioma({ className }) {
     const { idioma, definirIdioma, t } = useIdioma();
+    const id = useId();
 
     return (
         <div
@@ -41,7 +43,7 @@ export function AlternadorDeIdioma({ className }) {
                     >
                         {ativo && (
                             <motion.span
-                                layoutId="pilula-idioma"
+                                layoutId={`pilula-idioma-${id}`}
                                 className="absolute inset-0 rounded-full bg-primary"
                                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
                             />

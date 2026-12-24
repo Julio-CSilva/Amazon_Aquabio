@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { motion } from "motion/react";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,6 +62,16 @@ export function Header() {
         }
     };
 
+    const pularParaConteudo = (evento) => {
+        // Evita que `href="#conteudo"` troque o hash do HashRouter e leve para 404.
+        evento.preventDefault();
+        const alvo = document.getElementById("conteudo");
+        if (alvo) {
+            alvo.focus({ preventScroll: true });
+            alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
     const itens = SECOES_DO_MENU.map((secao) => ({
         ...secao,
         texto: t(secao.rotulo),
@@ -79,6 +89,7 @@ export function Header() {
         >
             <a
                 href="#conteudo"
+                onClick={pularParaConteudo}
                 className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
             >
                 {t("nav.irParaConteudo")}
@@ -106,7 +117,7 @@ export function Header() {
                     />
                 </a>
 
-                <nav className="ml-auto hidden items-center gap-1 lg:flex">
+                <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center gap-1 lg:flex">
                     {itens.map((item) => {
                         const estaAtivo = naHome && ativo === item.id;
                         return (

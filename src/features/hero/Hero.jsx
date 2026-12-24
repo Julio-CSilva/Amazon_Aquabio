@@ -85,6 +85,12 @@ export function Hero() {
     const estilosFundo = reduzido ? undefined : { y: yFundo };
     const estilosFrente = reduzido ? undefined : { y: yFrente, opacity: opacidade };
 
+    const irParaSecao = (id) => (evento) => {
+        evento.preventDefault();
+        window.history.replaceState(null, "", `#/#${id}`);
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     return (
         <section id="apresentacao" ref={referencia} className="relative scroll-mt-24">
             <div className="mx-auto grid max-w-[110rem] items-center gap-10 px-4 pb-14 pt-16 md:grid-cols-[1.15fr_1fr] md:gap-16 md:px-8 md:pb-20 md:pt-24">
@@ -122,6 +128,7 @@ export function Hero() {
                     >
                         <a
                             href="#/#galeria"
+                            onClick={irParaSecao("galeria")}
                             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:shadow-[0_0_28px_-4px_var(--glow-suave)]"
                         >
                             {t("hero.verAmostras")}
@@ -129,6 +136,7 @@ export function Hero() {
                         </a>
                         <a
                             href="#/#metodologia"
+                            onClick={irParaSecao("metodologia")}
                             className="borda-viva inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
                         >
                             {t("hero.verMetodologia")}
