@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { milhar } from "@/lib/format";
+import { useConsultaDeMidia } from "@/hooks/useConsultaDeMidia";
 import { SeletorDeModo } from "./SeletorDeModo";
 import Plot from "./Plot";
 import { useAnalise } from "./dados";
@@ -33,6 +34,7 @@ const TEXTOS = {
     },
     resumo: "{n} loci · {pb} pb repetidos · {pct}% da região controle",
     ressalva: "Ressalva de qualidade",
+    ressalvaNota: "",
   },
   en: {
     mapa: "Control region map",
@@ -56,6 +58,7 @@ const TEXTOS = {
     },
     resumo: "{n} loci · {pb} repeated bp · {pct}% of the control region",
     ressalva: "Quality caveat",
+    ressalvaNota: "(source dataset note in Portuguese)",
   },
 };
 
@@ -72,6 +75,8 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
   const t = TEXTOS[language];
   const { dados, erro, carregando } = useAnalise("tandem_repeats");
   const [modo, setModo] = useState("mapa");
+  const telaMedia = useConsultaDeMidia("(min-width: 768px)");
+  const margemMapa = telaMedia ? 190 : 108;
 
   // O dado é por espécie; a interface fala por amostra. A conversão acontece
   // aqui, e amostras da mesma espécie colapsam numa linha só — desenhar a mesma
@@ -127,7 +132,7 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
               `<b>${chave.replace(/_/g, " ")}</b> · ${locus.locus}` +
               `<br>${locus.copias} ${t.copias} × ${locus.motivo_pb} ${t.pb} ` +
               `(${t.motivo})` +
-              `<br>${locus.extensao_pb} ${t.pb} · ${locus.pct_da_cr}% ${t.daCr}`),
+              `<br>${milhar(locus.extensao_pb, language)} ${t.pb} · ${locus.pct_da_cr}% ${t.daCr}`),
             hoverinfo: "text", showlegend: false,
           },
         ],
@@ -173,7 +178,7 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
         const infoLocus =
           `<b>${chave.replace(/_/g, " ")}</b> · ${locus.locus}` +
           `<br>${milhar(locus.inicio, language)}–${milhar(locus.fim, language)} ` +
-          `(${locus.extensao_pb} ${t.pb})` +
+          `(${milhar(locus.extensao_pb, language)} ${t.pb})` +
           `<br>${locus.copias} ${t.copias} × ${locus.motivo_pb} ${t.pb}` +
           `<br>${t.zona} ${locus.zona} · ${locus.pct_da_cr}% ${t.daCr}`;
 
@@ -200,7 +205,7 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
       ],
       layout: layoutBase({
         height: altura || Math.max(190, 110 + individuos.length * ALTURA_LINHA),
-        margin: { l: 190, r: 24, t: 16, b: 52 },
+        margin: { l: margemMapa, r: 20, t: 16, b: 52 },
         shapes: formas,
         xaxis: eixo({ range: [-crMaximo * 0.02, crMaximo * 1.02],
                       title: { text: t.eixoPos } }),
@@ -218,7 +223,7 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
         barmode: "group",
       }),
     };
-  }, [dados, individuos, modo, altura, t, language]);
+  }, [dados, individuos, modo, altura, t, language, margemMapa]);
 
   if (carregando || erro || !dados) {
     return <EstadoCarga carregando={carregando} erro={erro} />;
@@ -268,7 +273,9 @@ export default function TandemRepeatsPlot({ sras, especies, altura }) {
         <div className="mt-3 flex items-start gap-2 rounded-md bg-amber-50 p-2.5 text-xs text-amber-900">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           <div className="flex flex-col items-start">
-            <p className="font-bold">{t.ressalva}</p>
+            <p className="font-bold">
+              {t.ressalva} {t.ressalvaNota}
+            </p>
             {ressalvas.map((linha, i) => (
               <p key={i} className="text-neutral-700">
                 {linha.individuo.replace(/_/g, " ")}: {linha.detalhe}

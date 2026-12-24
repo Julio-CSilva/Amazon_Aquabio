@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { Dialog } from "radix-ui";
 import { motion, AnimatePresence } from "motion/react";
 import {
     GraduationCap,
@@ -136,6 +136,9 @@ function ModalPesquisador({ pessoa, idioma, aberto, aoFechar }) {
                             <Dialog.Title className="font-display text-xl font-bold text-fg sm:text-2xl">
                                 {pessoa.nome}
                             </Dialog.Title>
+                            <Dialog.Description className="sr-only">
+                                {t("pesquisadores.bioDescricao", { nome: pessoa.nome })}
+                            </Dialog.Description>
                             {conteudo.cargo && (
                                 <p className="mt-1 text-sm font-medium text-primary">
                                     {conteudo.cargo}
@@ -226,86 +229,80 @@ function Cartao({ pessoa, idioma, aoSelecionar }) {
     return (
         <CartaoSpotlight
             as="article"
-            tabIndex={0}
-            role="button"
-            onClick={() => aoSelecionar(pessoa)}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    aoSelecionar(pessoa);
-                }
-            }}
             intensidade={0.14}
             className={cn(
-                "group relative flex h-full cursor-pointer flex-col rounded-2xl p-5 md:p-6",
+                "group relative flex h-full flex-col rounded-2xl p-5 md:p-6",
                 "border-border/80 bg-card/75 backdrop-blur-md transition-all duration-300",
                 "hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5",
-                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
             )}
         >
-            {/* Topo: Avatar + Identificação */}
-            <div className="flex items-start gap-4">
-                <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border border-primary/20 bg-surface-elevated shadow-md transition-transform duration-500 group-hover:scale-105 group-hover:border-primary/50">
-                    <Figura
-                        src={pessoa.foto}
-                        alt={pessoa.nome}
-                        tamanhos="80px"
-                        className="size-full object-cover"
-                    />
+            {/* O botão de perfil cobre a parte superior e o resumo; os links
+                sociais no rodapé ficam FORA do botão (sem controles interativos
+                aninhados, atendendo HTML5 e WCAG 4.1.2). */}
+            <button
+                type="button"
+                onClick={() => aoSelecionar(pessoa)}
+                className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-hidden"
+            >
+                <div className="flex w-full items-start gap-4">
+                    <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border border-primary/20 bg-surface-elevated shadow-md transition-transform duration-500 group-hover:scale-105 group-hover:border-primary/50">
+                        <Figura
+                            src={pessoa.foto}
+                            alt={pessoa.nome}
+                            tamanhos="80px"
+                            className="size-full object-cover"
+                        />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                        <h3 className="font-display text-base font-semibold leading-tight text-fg transition-colors group-hover:text-primary">
+                            {pessoa.nome}
+                        </h3>
+
+                        {conteudo.cargo && (
+                            <p className="mt-1 line-clamp-1 text-xs font-medium text-primary">
+                                {conteudo.cargo}
+                            </p>
+                        )}
+
+                        {conteudo.instituicao && (
+                            <p className="mt-1 flex items-center gap-1 line-clamp-1 text-[0.75rem] text-fg-muted">
+                                <Building2 className="size-3 shrink-0 text-primary/60" />
+                                <span>{conteudo.instituicao}</span>
+                            </p>
+                        )}
+                    </div>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-base font-semibold leading-tight text-fg transition-colors group-hover:text-primary">
-                        {pessoa.nome}
-                    </h3>
+                {conteudo.tags?.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                        {conteudo.tags.slice(0, 3).map((tag) => (
+                            <span
+                                key={tag}
+                                className="rounded-md border border-line/60 bg-surface-elevated/70 px-2 py-0.5 text-[0.68rem] font-medium text-fg-subtle transition-colors group-hover:border-primary/30 group-hover:text-fg-muted"
+                            >
+                                {tag}
+                            </span>
+                        ))}
+                        {conteudo.tags.length > 3 && (
+                            <span className="rounded-md border border-transparent px-1.5 py-0.5 text-[0.68rem] font-medium text-fg-subtle">
+                                +{conteudo.tags.length - 3}
+                            </span>
+                        )}
+                    </div>
+                )}
 
-                    {conteudo.cargo && (
-                        <p className="mt-1 text-xs font-medium text-primary line-clamp-1">
-                            {conteudo.cargo}
-                        </p>
-                    )}
+                <p className="mt-3.5 line-clamp-3 text-xs leading-relaxed text-fg-muted">
+                    {conteudo.resumo || conteudo.bio}
+                </p>
 
-                    {conteudo.instituicao && (
-                        <p className="mt-1 flex items-center gap-1 text-[0.75rem] text-fg-muted line-clamp-1">
-                            <Building2 className="size-3 shrink-0 text-primary/60" />
-                            <span>{conteudo.instituicao}</span>
-                        </p>
-                    )}
-                </div>
-            </div>
+                <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary transition-all group-hover:gap-1.5 group-hover:text-river-300">
+                    <span>{t("pesquisadores.verPerfil")}</span>
+                    <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+            </button>
 
-            {/* Tags de especialidade (primeiras 3) */}
-            {conteudo.tags?.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                    {conteudo.tags.slice(0, 3).map((tag) => (
-                        <span
-                            key={tag}
-                            className="rounded-md border border-line/60 bg-surface-elevated/70 px-2 py-0.5 text-[0.68rem] font-medium text-fg-subtle transition-colors group-hover:border-primary/30 group-hover:text-fg-muted"
-                        >
-                            {tag}
-                        </span>
-                    ))}
-                    {conteudo.tags.length > 3 && (
-                        <span className="rounded-md border border-transparent px-1.5 py-0.5 text-[0.68rem] font-medium text-fg-subtle">
-                            +{conteudo.tags.length - 3}
-                        </span>
-                    )}
-                </div>
-            )}
-
-            {/* Resumo / Biografia compacta */}
-            <p className="mt-3.5 text-xs leading-relaxed text-fg-muted line-clamp-3">
-                {conteudo.resumo || conteudo.bio}
-            </p>
-
-            {/* Ação de expansão / Ver perfil */}
-            <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary transition-all group-hover:gap-1.5 group-hover:text-river-300">
-                <span>{t("pesquisadores.verPerfil")}</span>
-                <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </div>
-
-            {/* Rodapé do Card: Links Diretos com Parada de Propagação */}
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-4">
                 <div className="flex flex-wrap gap-1.5">
                     <VinculoSocial
                         tipo="lattes"
@@ -324,12 +321,15 @@ function Cartao({ pessoa, idioma, aoSelecionar }) {
                     />
                 </div>
 
-                <span
+                <button
+                    type="button"
+                    onClick={() => aoSelecionar(pessoa)}
+                    aria-label={`${t("pesquisadores.verPerfil")}: ${pessoa.nome}`}
                     title={t("pesquisadores.verPerfil")}
-                    className="grid size-7 place-items-center rounded-lg border border-border bg-surface-elevated/50 text-fg-subtle opacity-70 transition-all group-hover:border-primary/40 group-hover:text-primary group-hover:opacity-100"
+                    className="grid size-7 cursor-pointer place-items-center rounded-lg border border-border bg-surface-elevated/50 text-fg-subtle opacity-70 transition-all hover:border-primary/40 hover:text-primary hover:opacity-100"
                 >
                     <ArrowUpRight className="size-3.5" />
-                </span>
+                </button>
             </div>
         </CartaoSpotlight>
     );
@@ -384,20 +384,25 @@ export function Researchers() {
                     indice={7}
                     etiqueta={t("pesquisadores.etiqueta")}
                     titulo={t("pesquisadores.titulo")}
-                    subtitulo={t("pesquisadores.subtitulo")}
+                    descricao={t("pesquisadores.subtitulo")}
                     className="mb-8"
                 />
 
                 {/* Barra de Filtros e Busca */}
                 <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     {/* Filtros de Categoria */}
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div
+                        role="group"
+                        aria-label={t("pesquisadores.filtrosLabel")}
+                        className="flex flex-wrap items-center gap-1.5"
+                    >
                         {categorias.map((cat) => {
                             const ativo = categoriaAtiva === cat.id;
                             return (
                                 <button
                                     key={cat.id}
                                     type="button"
+                                    aria-pressed={ativo}
                                     onClick={() => setCategoriaAtiva(cat.id)}
                                     className={cn(
                                         "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer",
@@ -416,10 +421,11 @@ export function Researchers() {
                     <div className="relative w-full sm:w-72 md:w-80">
                         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
                         <input
-                            type="text"
+                            type="search"
                             value={busca}
                             onChange={(e) => setBusca(e.target.value)}
                             placeholder={t("pesquisadores.buscar")}
+                            aria-label={t("pesquisadores.buscar")}
                             className={cn(
                                 "w-full rounded-full border border-border/80 bg-card/70 py-2 pl-9 pr-9 text-xs text-fg placeholder:text-fg-subtle",
                                 "transition-colors focus:border-primary focus:bg-card focus:outline-hidden focus:ring-1 focus:ring-primary",

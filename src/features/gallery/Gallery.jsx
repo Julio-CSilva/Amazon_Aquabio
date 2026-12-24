@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useIdioma } from "@/i18n/contexto";
 import { TituloDeSecao } from "@/components/ui/TituloDeSecao";
@@ -7,7 +7,10 @@ import { filtrarEspecies, statusPresentes } from "@/lib/especies";
 import especies from "@/data/especies.json";
 import { Filtros } from "./Filtros";
 import { CartaoEspecie } from "./CartaoEspecie";
-import { DetalheEspecie } from "./DetalheEspecie";
+
+const DetalheEspecie = lazy(() =>
+    import("./DetalheEspecie").then((m) => ({ default: m.DetalheEspecie })),
+);
 
 export function Gallery() {
     const { t } = useIdioma();
@@ -82,10 +85,15 @@ export function Gallery() {
                 )}
             </div>
 
-            <DetalheEspecie
-                especie={selecionada}
-                aoFechar={() => setSelecionada(null)}
-            />
+            {selecionada && (
+                <Suspense fallback={null}>
+                    <DetalheEspecie
+                        key={selecionada.id}
+                        especie={selecionada}
+                        aoFechar={() => setSelecionada(null)}
+                    />
+                </Suspense>
+            )}
         </section>
     );
 }

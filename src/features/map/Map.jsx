@@ -1,15 +1,13 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useIdioma } from "@/i18n/contexto";
 import { Reveal } from "@/components/motion/Reveal";
 import { TituloDeSecao } from "@/components/ui/TituloDeSecao";
+import { LimiteDeErro } from "@/components/ui/LimiteDeErro";
 import { milhar } from "@/lib/format";
 
 /**
- * O Leaflet e seu CSS só descem quando alguém chega perto do mapa.
- *
- * São ~150 KB que a maioria das visitas nunca precisa — a seção fica no meio da
- * página. Antes isso era um <iframe> de 845 KB que, além de tudo, buscava
- * Leaflet, jQuery, Bootstrap e FontAwesome de CDNs de terceiros.
+ * Leaflet (~156 KB + CSS) e `ocorrencias.json` (45 KB) só são baixados quando
+ * a seção do mapa entra perto da viewport (IntersectionObserver).
  */
 const MapaLeaflet = lazy(() => import("./MapaLeaflet"));
 
@@ -17,29 +15,63 @@ const URL_DADOS = `${import.meta.env.BASE_URL}data/ocorrencias.json`;
 
 export function Map() {
     const { t, idioma } = useIdioma();
+    const secaoRef = useRef(null);
+    const [proximoDaTela, setProximoDaTela] = useState(
+        () => typeof IntersectionObserver === "undefined",
+    );
     const [selecionada, setSelecionada] = useState("");
-    const [meta, setMeta] = useState(null);
+    const [dados, setDados] = useState(null);
+    const [erro, setErro] = useState(null);
 
-    // Só o índice de espécies, para montar o seletor sem esperar o mapa.
     useEffect(() => {
+        const alvo = secaoRef.current;
+        if (!alvo || proximoDaTela) return undefined;
+
+        const observador = new IntersectionObserver(
+            (entradas) => {
+                if (entradas.some((e) => e.isIntersecting)) {
+                    setProximoDaTela(true);
+                    observador.disconnect();
+                }
+            },
+            { rootMargin: "320px 0px" },
+        );
+        observador.observe(alvo);
+        return () => observador.disconnect();
+    }, [proximoDaTela]);
+
+    // Uma única requisição compartilhada entre o seletor e o MapaLeaflet.
+    useEffect(() => {
+        if (!proximoDaTela) return undefined;
         let ativo = true;
+
         fetch(URL_DADOS)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((json) => {
-                if (!ativo || !json) return;
-                setMeta({
-                    total: json.meta.n_pontos,
-                    especies: json.especies.map((e) => ({
-                        nome: e.especie,
-                        pontos: e.pontos.length,
-                    })),
-                });
+            .then((resposta) => {
+                if (!resposta.ok) throw new Error(`ocorrencias.json: ${resposta.status}`);
+                return resposta.json();
             })
-            .catch(() => {});
+            .then((json) => {
+                if (ativo) setDados(json);
+            })
+            .catch((e) => {
+                if (ativo) setErro(e);
+            });
+
         return () => {
             ativo = false;
         };
-    }, []);
+    }, [proximoDaTela]);
+
+    const meta = useMemo(() => {
+        if (!dados) return null;
+        return {
+            total: dados.meta.n_pontos,
+            especies: dados.especies.map((e) => ({
+                nome: e.especie,
+                pontos: e.pontos.length,
+            })),
+        };
+    }, [dados]);
 
     const contagem = useMemo(() => {
         if (!meta) return null;
@@ -47,8 +79,14 @@ export function Map() {
         return meta.especies.find((e) => e.nome === selecionada)?.pontos ?? 0;
     }, [meta, selecionada]);
 
+    const placeholderMapa = (
+        <div className="grid h-full place-items-center bg-card">
+            <p className="text-sm text-fg-muted">{t("mapa.carregando")}</p>
+        </div>
+    );
+
     return (
-        <section id="mapa" className="scroll-mt-24 py-20 md:py-28">
+        <section id="mapa" ref={secaoRef} className="scroll-mt-24 py-20 md:py-28">
             <div className="mx-auto grid max-w-[110rem] items-center gap-10 px-4 md:grid-cols-2 md:gap-14 md:px-8">
                 <div className="order-2 md:order-1">
                     <TituloDeSecao
@@ -95,20 +133,23 @@ export function Map() {
                 </div>
 
                 <Reveal atraso={0.1} className="order-1 md:order-2">
-                    {/* Altura fixa: o Leaflet mede o contêiner na montagem e um
-                        contêiner sem altura definida vira um mapa cinza. */}
                     <div className="h-[22rem] overflow-hidden rounded-xl border border-border md:h-[30rem]">
-                        <Suspense
-                            fallback={
-                                <div className="grid h-full place-items-center bg-card">
-                                    <p className="text-sm text-fg-muted">
-                                        {t("mapa.carregando")}
-                                    </p>
-                                </div>
-                            }
-                        >
-                            <MapaLeaflet especieSelecionada={selecionada} />
-                        </Suspense>
+                        {proximoDaTela ? (
+                            <LimiteDeErro
+                                mensagem={t("mapa.erroModulo")}
+                                rotuloTentar={t("analise.tentarNovamente")}
+                            >
+                                <Suspense fallback={placeholderMapa}>
+                                    <MapaLeaflet
+                                        dados={dados}
+                                        erro={erro}
+                                        especieSelecionada={selecionada}
+                                    />
+                                </Suspense>
+                            </LimiteDeErro>
+                        ) : (
+                            placeholderMapa
+                        )}
                     </div>
                 </Reveal>
             </div>

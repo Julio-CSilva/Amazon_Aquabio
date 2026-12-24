@@ -9,8 +9,9 @@
 
 export const SURFACE = "#ffffff";
 export const INK_PRIMARY = "#0b0b0b";
-export const INK_SECONDARY = "#52514e";
-export const INK_MUTED = "#898781";
+export const INK_SECONDARY = "#4a4945";
+/* Calibrado para #686660 (~5,6:1 sobre #ffffff) — passa WCAG 2.1 AA em 11–12px. */
+export const INK_MUTED = "#686660";
 export const GRID_LINE = "#e1e0d9";
 export const AXIS_LINE = "#c3c2b7";
 
@@ -45,16 +46,7 @@ export const PAPEL_FUNDO = "#f0f0f0";
 export const PAPEL_SUAVE = "#f5f5f2";
 
 export const FONTE =
-  "Helvetica, Arial, 'Liberation Sans', 'Segoe UI', sans-serif";
-
-/** Escala divergente do RSCU, centrada em 1 (uso sinônimo sem viés). */
-export const ESCALA_RSCU = [
-  [0, "#1c5cab"],
-  [0.25, "#86b6ef"],
-  [0.5, "#f4f4f0"],
-  [0.75, "#f0a678"],
-  [1, "#c1440e"],
-];
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Liberation Sans', Arial, sans-serif";
 
 /**
  * Layout comum a todas as figuras.

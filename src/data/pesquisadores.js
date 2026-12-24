@@ -14,7 +14,7 @@ export const PESQUISADORES = [
         nome: "Larissa Martins Brito e Silva",
         foto: "images/b7/larissa.JPG",
         categoria: "pos-graduacao",
-        lattes: "http://lattes.cnpq.br/1129701706757946",
+        lattes: "https://lattes.cnpq.br/1129701706757946",
         linkedin: "https://www.linkedin.com/in/larissa-martins-brito-e-silva-2b93671a8/",
         orcid: "",
         pt: {
@@ -37,7 +37,7 @@ export const PESQUISADORES = [
         nome: "Gleison Medeiros de Azevedo",
         foto: "images/b7/gleison.jpg",
         categoria: "pos-graduacao",
-        lattes: "http://lattes.cnpq.br/3943323611794371",
+        lattes: "https://lattes.cnpq.br/3943323611794371",
         linkedin: "https://www.linkedin.com/in/gleison-azevedo-504380353/",
         orcid: "",
         pt: {
@@ -60,7 +60,7 @@ export const PESQUISADORES = [
         nome: "Júlio César da Silva Filho",
         foto: "images/b7/julio.jpg",
         categoria: "ti-bioinfo",
-        lattes: "http://lattes.cnpq.br/9012323031302904",
+        lattes: "https://lattes.cnpq.br/9012323031302904",
         linkedin: "https://www.linkedin.com/in/julio-csilva/",
         orcid: "",
         pt: {
@@ -83,7 +83,7 @@ export const PESQUISADORES = [
         nome: "Sávio Lucas de Matos Guerreiro",
         foto: "images/b7/savio.png",
         categoria: "pesquisa",
-        lattes: "http://lattes.cnpq.br/8492497146775504",
+        lattes: "https://lattes.cnpq.br/8492497146775504",
         linkedin: "",
         orcid: "https://orcid.org/0000-0002-3812-5541",
         pt: {
@@ -106,7 +106,7 @@ export const PESQUISADORES = [
         nome: "Daniel Henrique Ferreira Gomes",
         foto: "images/b7/daniel.png",
         categoria: "ti-bioinfo",
-        lattes: "http://lattes.cnpq.br/1320517156166163",
+        lattes: "https://lattes.cnpq.br/1320517156166163",
         linkedin: "https://www.linkedin.com/in/daniel-h-502b62b5/",
         orcid: "",
         pt: {
@@ -129,7 +129,7 @@ export const PESQUISADORES = [
         nome: "Jorge Estefano Santana de Souza",
         foto: "images/b7/jorge.jpeg",
         categoria: "docentes",
-        lattes: "http://lattes.cnpq.br/8058577659019910",
+        lattes: "https://lattes.cnpq.br/8058577659019910",
         linkedin: "",
         orcid: "https://orcid.org/0000-0003-2347-042X",
         pt: {
@@ -152,7 +152,7 @@ export const PESQUISADORES = [
         nome: "Rodrigo Juliani Siqueira Dalmolin",
         foto: "images/b7/rodrigo.png",
         categoria: "docentes",
-        lattes: "http://lattes.cnpq.br/4065178015615979",
+        lattes: "https://lattes.cnpq.br/4065178015615979",
         linkedin: "https://www.linkedin.com/in/rodrigo-dalmolin-ab709b81/",
         orcid: "https://orcid.org/0000-0002-1688-6155",
         pt: {
@@ -175,7 +175,7 @@ export const PESQUISADORES = [
         nome: "Iruziky Araújo de Medeiros",
         foto: "images/b7/iruziky.png",
         categoria: "pesquisa",
-        lattes: "http://lattes.cnpq.br/5304082867680074",
+        lattes: "https://lattes.cnpq.br/5304082867680074",
         linkedin: "https://www.linkedin.com/in/iruziky/",
         orcid: "",
         pt: {

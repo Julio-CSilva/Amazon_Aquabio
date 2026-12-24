@@ -75,12 +75,3 @@ export function useAnalise(nome) {
     carregando: atual === null,
   };
 }
-
-/** Nome científico em itálico, com o qualificador de `sp` em redondo. */
-export function formatarEspecie(nome) {
-  const partes = String(nome).split(" ");
-  if (partes.length > 2 && partes[1].startsWith("sp")) {
-    return { italico: partes[0], resto: ` ${partes.slice(1).join(" ")}` };
-  }
-  return { italico: partes.slice(0, 2).join(" "), resto: partes.slice(2).join(" ") };
-}

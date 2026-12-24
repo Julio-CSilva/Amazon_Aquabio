@@ -49,7 +49,10 @@ export function CartaoEspecie({ especie, aoAbrir }) {
                         </span>
                     )}
 
-                    <span className="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-bg/70 text-fg opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    <span
+                        aria-hidden="true"
+                        className="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-bg/70 text-fg opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100"
+                    >
                         <Maximize2 className="size-4" />
                     </span>
                 </div>

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import Zoom from "react-medium-image-zoom";
 import { useIdioma } from "@/i18n/contexto";
 import { Figura } from "@/components/ui/figura";
@@ -37,7 +38,8 @@ const Estatica = ({ src, alt }) => (
  */
 export default function AbasDaAmostra({ amostra, especie }) {
     const { t } = useIdioma();
-    const sras = [amostra.sra];
+    const sras = useMemo(() => [amostra.sra], [amostra.sra]);
+    const especies = useMemo(() => [especie], [especie]);
 
     return (
         <AbasPapel
@@ -75,7 +77,7 @@ export default function AbasDaAmostra({ amostra, especie }) {
                 {
                     valor: "dloop",
                     rotulo: t("abas.dloop"),
-                    conteudo: <TandemRepeatsPlot sras={sras} especies={[especie]} />,
+                    conteudo: <TandemRepeatsPlot sras={sras} especies={especies} />,
                 },
             ]}
         />

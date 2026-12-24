@@ -1,6 +1,8 @@
-import { useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo, useRef } from "react";
+import { Link, useSearchParams } from "react-router";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import Zoom from "react-medium-image-zoom";
+import "react-medium-image-zoom/dist/styles.css";
 import { Figura } from "@/components/ui/figura";
 import { useIdioma } from "@/i18n/contexto";
 import especies from "@/data/especies.json";
@@ -9,16 +11,7 @@ import RscuPlot from "@/features/analises/RscuPlot";
 import TandemRepeatsPlot from "@/features/analises/TandemRepeatsPlot";
 import { AbasPapel } from "@/features/analises/AbasPapel";
 
-/**
- * Faixa de imagens estáticas — o comparador antigo, preservado onde ainda cabe.
- *
- * Rolagem nativa em vez de biblioteca de carrossel: é uma tira de figuras largas
- * para percorrer na horizontal, e `overflow-x` com scroll-snap já entrega isso —
- * no toque sempre foi assim, as setas só repõem o equivalente no mouse. A
- * dependência que fazia esse trabalho (swiper) carregava um prototype pollution
- * crítico sem correção dentro do major que usávamos, então saiu do projeto.
- */
-function FaixaDeImagens({ amostras, campo, altura }) {
+function FaixaDeImagens({ amostras, campo, alturaClasse }) {
     const { t } = useIdioma();
     const trilho = useRef(null);
 
@@ -42,15 +35,19 @@ function FaixaDeImagens({ amostras, campo, altura }) {
                         className="flex shrink-0 snap-start flex-col gap-2"
                     >
                         <p className="tabular text-sm font-medium text-neutral-600">
-                            {amostra.sra}
+                            {amostra.sra}{" "}
+                            <i className="font-sans font-normal text-neutral-500">
+                                ({amostra.especie})
+                            </i>
                         </p>
-                        <Figura
-                            src={amostra[campo]}
-                            alt={`${campo} ${amostra.sra}`}
-                            tamanhos="(min-width: 768px) 760px, 320px"
-                            style={{ height: altura }}
-                            className="min-w-[320px] rounded-md bg-white object-contain shadow-md md:min-w-[760px]"
-                        />
+                        <Zoom>
+                            <Figura
+                                src={amostra[campo]}
+                                alt={`${amostra.especie} ${amostra.sra} (${campo})`}
+                                tamanhos="(min-width: 768px) 760px, 300px"
+                                className={`min-w-[280px] cursor-zoom-in rounded-md bg-white object-contain shadow-md md:min-w-[700px] ${alturaClasse}`}
+                            />
+                        </Zoom>
                     </div>
                 ))}
             </div>
@@ -103,31 +100,29 @@ function Secao({ titulo, subtitulo, tipo, children }) {
     );
 }
 
-/**
- * Página do comparador.
- *
- * As três análises migradas viram **uma figura só** com todas as amostras
- * dentro — que é o que "comparar" quer dizer. Empilhar N imagens, como a versão
- * anterior fazia, obriga o leitor a comparar de memória, rolando a página; num
- * eixo compartilhado a diferença aparece sozinha.
- *
- * Mitogenoma circularizado e tRNA continuam como faixa de imagens: ainda não
- * têm dado publicado, e fingir interatividade sobre um PNG não ajudaria.
- *
- * A página inteira fica sobre superfície clara nos dois temas — é o mesmo
- * motivo das figuras: elas precisam parecer as figuras do artigo.
- */
 export function ComparisonPage() {
     const { t } = useIdioma();
     const [params] = useSearchParams();
-    const sras = params.get("sras")?.split(",").filter(Boolean) || [];
+    const srasBruto = params.get("sras") || "";
 
-    const amostras = especies.flatMap((especie) =>
-        especie.amostras
-            .filter((amostra) => sras.includes(amostra.sra))
-            .map((amostra) => ({ ...amostra, especie: especie.especie })),
-    );
-    const listaEspecies = [...new Set(amostras.map((a) => a.especie))];
+    const { amostras, srasValidos, listaEspecies } = useMemo(() => {
+        const pedidos = new Set(
+            srasBruto
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+        );
+        const encontradas = especies.flatMap((especie) =>
+            especie.amostras
+                .filter((amostra) => pedidos.has(amostra.sra))
+                .map((amostra) => ({ ...amostra, especie: especie.especie })),
+        );
+        return {
+            amostras: encontradas,
+            srasValidos: encontradas.map((a) => a.sra),
+            listaEspecies: [...new Set(encontradas.map((a) => a.especie))],
+        };
+    }, [srasBruto]);
 
     if (amostras.length === 0) {
         return (
@@ -135,9 +130,10 @@ export function ComparisonPage() {
                 <div className="mx-auto max-w-[1500px] space-y-4">
                     <p className="text-neutral-700">{t("visualizador.nenhuma")}</p>
                     <Link
-                        to="/"
-                        className="inline-block rounded-full bg-(--paper-teal) px-4 py-2 text-sm font-semibold text-white"
+                        to="/#comparador"
+                        className="inline-flex items-center gap-2 rounded-full bg-(--paper-teal) px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
                     >
+                        <ArrowLeft className="size-4" />
                         {t("visualizador.voltar")}
                     </Link>
                 </div>
@@ -152,9 +148,18 @@ export function ComparisonPage() {
         <div className="min-h-screen bg-(--paper-bg) p-4 md:p-8">
             <div className="mx-auto flex max-w-[1500px] flex-col gap-4">
                 <div>
-                    <h1 className="font-display text-2xl font-semibold text-(--paper-teal-dark)">
-                        {t("visualizador.titulo")}
-                    </h1>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h1 className="font-display text-2xl font-semibold text-(--paper-teal-dark)">
+                            {t("visualizador.titulo")}
+                        </h1>
+                        <Link
+                            to="/#comparador"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-(--paper-teal) bg-white px-3.5 py-1.5 text-xs font-semibold text-(--paper-teal-dark) transition-colors hover:bg-(--paper-teal-hover)"
+                        >
+                            <ArrowLeft className="size-3.5" />
+                            {t("visualizador.voltar")}
+                        </Link>
+                    </div>
                     <p className="mt-1 text-sm text-neutral-600">
                         {contagem(
                             amostras.length,
@@ -175,7 +180,7 @@ export function ComparisonPage() {
                                 className="rounded-full bg-(--paper-teal) px-2 py-1 text-xs text-white"
                             >
                                 <span className="tabular">{amostra.sra}</span>{" "}
-                                <i className="opacity-85">{amostra.especie}</i>
+                                <i className="opacity-90">{amostra.especie}</i>
                             </li>
                         ))}
                     </ul>
@@ -193,7 +198,7 @@ export function ComparisonPage() {
                                         subtitulo={t("visualizador.subSintenia")}
                                         tipo="interativo"
                                     >
-                                        <SinteniaPlot sras={sras} />
+                                        <SinteniaPlot sras={srasValidos} />
                                     </Secao>
                                 ),
                             },
@@ -206,7 +211,7 @@ export function ComparisonPage() {
                                         subtitulo={t("visualizador.subRscu")}
                                         tipo="interativo"
                                     >
-                                        <RscuPlot sras={sras} />
+                                        <RscuPlot sras={srasValidos} />
                                     </Secao>
                                 ),
                             },
@@ -220,7 +225,7 @@ export function ComparisonPage() {
                                         tipo="interativo"
                                     >
                                         <TandemRepeatsPlot
-                                            sras={sras}
+                                            sras={srasValidos}
                                             especies={listaEspecies}
                                         />
                                     </Secao>
@@ -238,7 +243,7 @@ export function ComparisonPage() {
                                         <FaixaDeImagens
                                             amostras={amostras}
                                             campo="path_mito_circularized"
-                                            altura="42rem"
+                                            alturaClasse="h-[22rem] md:h-[42rem]"
                                         />
                                     </Secao>
                                 ),
@@ -255,7 +260,7 @@ export function ComparisonPage() {
                                         <FaixaDeImagens
                                             amostras={amostras}
                                             campo="path_trna"
-                                            altura="60rem"
+                                            alturaClasse="h-[26rem] md:h-[54rem]"
                                         />
                                     </Secao>
                                 ),

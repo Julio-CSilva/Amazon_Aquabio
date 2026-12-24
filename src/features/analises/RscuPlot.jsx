@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { milhar } from "@/lib/format";
+import { useConsultaDeMidia } from "@/hooks/useConsultaDeMidia";
 import { SeletorDeModo } from "./SeletorDeModo";
 import Plot from "./Plot";
 import { useAnalise } from "./dados";
@@ -73,6 +74,8 @@ export default function RscuPlot({ sras, altura }) {
   const t = TEXTOS[language];
   const { dados, erro, carregando } = useAnalise("rscu");
   const [modo, setModo] = useState(null);
+  const telaMedia = useConsultaDeMidia("(min-width: 768px)");
+  const margemHeatmap = telaMedia ? 150 : 96;
 
   const amostras = useMemo(
     () => (dados ? sras.filter((sra) => dados.amostras[sra]) : []),
@@ -114,7 +117,7 @@ export default function RscuPlot({ sras, altura }) {
         }],
         layout: layoutBase({
           height: altura || Math.max(260, 90 + amostras.length * 22),
-          margin: { l: 150, r: 24, t: 12, b: 74 },
+          margin: { l: margemHeatmap, r: 20, t: 12, b: 74 },
           xaxis: eixo({
             tickangle: -90, tickfont: { size: 8, color: INK_MUTED },
             showgrid: false, title: { text: t.eixoCodon },
@@ -311,7 +314,7 @@ export default function RscuPlot({ sras, altura }) {
         ...eixos,
       }),
     };
-  }, [dados, amostras, modoAtual, altura, t]);
+  }, [dados, amostras, modoAtual, altura, t, margemHeatmap]);
 
   if (carregando || erro || !dados) {
     return <EstadoCarga carregando={carregando} erro={erro} />;

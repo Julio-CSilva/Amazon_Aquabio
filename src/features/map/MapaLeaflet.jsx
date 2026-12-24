@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Tooltip, TileLayer, useMap } from "react-leaflet";
+import { useEffect, useMemo } from "react";
+import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { useIdioma } from "@/i18n/contexto";
 
@@ -7,32 +7,11 @@ const CENTRO = [-2.9936, -58.4748];
 const ZOOM = 5;
 const ZOOM_MINIMO = 4;
 
-/**
- * Cores dos pontos, em literal e não em token CSS.
- *
- * O Leaflet aplica cor escrevendo ATRIBUTOS de apresentação no SVG
- * (`stroke="…"`, `fill="…"`), e atributo SVG não resolve `var(--token)` — só a
- * propriedade CSS equivalente resolveria. Passar `var(--primary)` aqui daria
- * pontos sem cor nenhuma.
- *
- * Os valores são `river-500`/`river-400` e `silt-400` de `styles/tokens.css`.
- * Mudou lá, mude aqui.
- */
 const COR = {
     realce: { borda: "#0e8272", preenchimento: "#27a18c" },
     recuado: { borda: "#9c9889", preenchimento: "#9c9889" },
 };
 
-const URL_DADOS = `${import.meta.env.BASE_URL}data/ocorrencias.json`;
-
-/**
- * Reajusta o mapa quando o contêiner muda de tamanho.
- *
- * O Leaflet mede o contêiner uma vez, na montagem. Se ele ainda estiver com
- * altura zero — porque a seção entrou por uma animação, ou porque a fonte ainda
- * não carregou — o mapa fica com metade dos ladrilhos em cinza até alguém
- * redimensionar a janela. O ResizeObserver fecha esse buraco.
- */
 function AjustarAoContainer() {
     const mapa = useMap();
 
@@ -46,34 +25,9 @@ function AjustarAoContainer() {
     return null;
 }
 
-export default function MapaLeaflet({ especieSelecionada }) {
+export default function MapaLeaflet({ dados, erro, especieSelecionada }) {
     const { t } = useIdioma();
-    const [dados, setDados] = useState(null);
-    const [erro, setErro] = useState(null);
 
-    useEffect(() => {
-        let ativo = true;
-        fetch(URL_DADOS)
-            .then((resposta) => {
-                if (!resposta.ok) throw new Error(`ocorrencias.json: ${resposta.status}`);
-                return resposta.json();
-            })
-            .then((json) => ativo && setDados(json))
-            .catch((e) => ativo && setErro(e));
-        return () => {
-            ativo = false;
-        };
-    }, []);
-
-    /**
-     * Pontos achatados, cada um sabendo a que espécie pertence.
-     *
-     * Nada de agrupar em clusters: com no máximo 40 pontos por espécie, o
-     * agrupamento esconderia justamente o padrão de distribuição que a seção
-     * quer mostrar, e clusters não sabem representar "esta espécie sim, aquela
-     * não". A leitura por seleção — realçar uma espécie e recuar as outras —
-     * responde melhor à pergunta desta seção.
-     */
     const pontos = useMemo(() => {
         if (!dados) return [];
         return dados.especies.flatMap((grupo) =>
@@ -106,30 +60,17 @@ export default function MapaLeaflet({ especieSelecionada }) {
             center={CENTRO}
             zoom={ZOOM}
             minZoom={ZOOM_MINIMO}
+            preferCanvas
             scrollWheelZoom={false}
             className="size-full rounded-xl"
             aria-label={t("mapa.titulo_acessivel")}
         >
             <AjustarAoContainer />
             <TileLayer
-                // Atribuição do OpenStreetMap: é exigência da licença ODbL, não
-                // um rodapé decorativo.
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                /*
-                 * Filtro sobre os ladrilhos, e não um provedor de mapa escuro.
-                 *
-                 * O OSM padrão é claro e, numa página de água preta, o mapa vira
-                 * um retângulo branco que rouba a atenção de tudo. Um provedor de
-                 * ladrilhos escuros resolveria, mas acrescentaria dependência de
-                 * um terceiro e outra atribuição a manter.
-                 *
-                 * A dessaturação e o escurecimento são leves de propósito: o
-                 * suficiente para o mapa assentar na paleta, longe do ponto em
-                 * que rios e fronteiras deixariam de ser legíveis — que é a
-                 * informação pela qual o mapa existe.
-                 */
-                className="[filter:saturate(0.72)_brightness(0.86)_contrast(1.04)]"
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="[filter:saturate(0.72)_brightness(0.86)_contrast(1.04)] light:[filter:none]"
             />
 
             {pontos.map((ponto) => {
@@ -158,4 +99,3 @@ export default function MapaLeaflet({ especieSelecionada }) {
         </MapContainer>
     );
 }
-

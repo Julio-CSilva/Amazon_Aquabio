@@ -160,7 +160,7 @@ export function MapaCircular({ mapa, dados }) {
                             onBlur={() => setAtivo(null)}
                             tabIndex={0}
                             role="button"
-                            aria-label={`${segmento.rotulo} — ${segmento.classeRotulo}`}
+                            aria-label={`${segmento.rotulo} — ${t(`mitogenoma.classes.${segmento.classe}`)}`}
                         />
                     );
                 })}
@@ -215,7 +215,7 @@ export function MapaCircular({ mapa, dados }) {
                     textAnchor="middle"
                     className="fill-fg-subtle text-[11px]"
                 >
-                    {segmentos.length - 1} {idioma === "pt" ? "genes" : "genes"}
+                    {segmentos.length - 1} genes
                 </text>
             </svg>
 
@@ -233,7 +233,7 @@ export function MapaCircular({ mapa, dados }) {
                             />
                             {detalhe.rotulo}
                             <span className="font-normal text-fg-muted">
-                                · {detalhe.classeRotulo}
+                                · {t(`mitogenoma.classes.${detalhe.classe}`)}
                             </span>
                         </p>
                         <p className="tabular text-xs text-fg-muted">

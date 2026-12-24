@@ -58,7 +58,6 @@ function Diagrama({ indiceAtivo, indiceAnterior, idioma }) {
                         largura={DIAGRAMA.largura}
                         altura={DIAGRAMA.altura}
                         tamanhos="(min-width: 1024px) 55vw, 100vw"
-                        prioridade={true}
                         style={{ zIndex: ativo ? 2 : saindo ? 1 : 0 }}
                         className={cn(
                             "absolute inset-0 size-full object-contain transition-opacity duration-300",
@@ -79,71 +78,87 @@ function Etapa({ etapa, indice, idioma, ativo, interativo = true, aoAtivar }) {
     const conteudo = etapa[idioma] ?? etapa.pt;
     const expandido = !interativo || ativo;
 
+    const cabecalho = (
+        <div className="flex items-start gap-3.5">
+            <div
+                className={cn(
+                    "grid size-9 shrink-0 place-items-center rounded-xl border transition-colors",
+                    ativo
+                        ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
+                        : "border-border bg-surface-elevated text-fg-muted",
+                )}
+            >
+                <img
+                    src={asset(etapa.icone)}
+                    alt=""
+                    className="size-4.5 object-contain"
+                    loading="lazy"
+                />
+            </div>
+            <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                    <p className="eyebrow text-[0.65rem]">
+                        {t("metodologia.etapa", {
+                            n: indice + 1,
+                            total: ETAPAS.length,
+                        })}
+                    </p>
+                    {ativo && (
+                        <span className="size-2 rounded-full bg-primary animate-pulse" />
+                    )}
+                </div>
+                <h3 className="mt-0.5 font-display text-base font-semibold text-fg">
+                    {conteudo.titulo}
+                </h3>
+                <p className="mt-1 text-[0.84rem] leading-relaxed text-fg-muted">
+                    {conteudo.resumo}
+                </p>
+            </div>
+        </div>
+    );
+
     return (
         <CartaoSpotlight
-            as={interativo ? "button" : "div"}
-            type={interativo ? "button" : undefined}
-            onClick={interativo ? () => aoAtivar?.(indice) : undefined}
+            as="div"
             aria-current={ativo ? "step" : undefined}
             className={cn(
-                "w-full rounded-2xl p-4 md:p-4.5 text-left transition-all duration-300",
-                interativo && "cursor-pointer",
+                "w-full rounded-2xl p-4 text-left transition-all duration-300 md:p-4.5",
                 ativo
-                    ? "border-primary! shadow-[0_0_0_1px_var(--glow-tenue)] bg-card/95"
-                    : "border-border/60 hover:border-border hover:bg-card/60 opacity-80 hover:opacity-100",
+                    ? "border-primary! bg-card/95 shadow-[0_0_0_1px_var(--glow-tenue)]"
+                    : "border-border/60 opacity-80 hover:border-border hover:bg-card/60 hover:opacity-100",
             )}
             intensidade={expandido ? 0.15 : 0.05}
         >
-            <div className="flex items-start gap-3.5">
+            {/* O botão cobre apenas o cabeçalho; a descrição (que contém links
+                externos `<a>`) fica fora dele para evitar elementos interativos
+                aninhados. */}
+            {interativo ? (
+                <button
+                    type="button"
+                    onClick={() => aoAtivar?.(indice)}
+                    aria-expanded={expandido}
+                    className="block w-full cursor-pointer text-left"
+                >
+                    {cabecalho}
+                </button>
+            ) : (
+                cabecalho
+            )}
+
+            {expandido && (
                 <div
                     className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-xl border transition-colors",
-                        ativo
-                            ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
-                            : "border-border bg-surface-elevated text-fg-muted",
+                        "mt-3 space-y-1.5 pl-12.5",
+                        "border-t border-border/80 pt-3 text-[0.82rem] leading-relaxed text-fg-muted animate-in fade-in-0 duration-300",
+                        "[&_a]:text-primary [&_a]:underline",
+                        "[&_b]:font-semibold [&_b]:text-fg",
+                        "[&_code]:text-[0.92em] [&_code]:text-fg",
+                        "[&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-4",
                     )}
                 >
-                    <img
-                        src={asset(etapa.icone)}
-                        alt=""
-                        className="size-4.5 object-contain"
-                        loading="lazy"
-                    />
+                    {conteudo.descricao}
                 </div>
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="eyebrow text-[0.65rem]">
-                            {t("metodologia.etapa", {
-                                n: indice + 1,
-                                total: ETAPAS.length,
-                            })}
-                        </p>
-                        {ativo && (
-                            <span className="size-2 rounded-full bg-primary animate-pulse" />
-                        )}
-                    </div>
-                    <h3 className="font-display text-base font-semibold text-fg mt-0.5">
-                        {conteudo.titulo}
-                    </h3>
-                    <p className="mt-1 text-[0.84rem] text-fg-muted leading-relaxed">
-                        {conteudo.resumo}
-                    </p>
-                    {expandido && (
-                        <div
-                            className={cn(
-                                "mt-3 space-y-1.5",
-                                "border-t border-border/80 pt-3 text-[0.82rem] leading-relaxed text-fg-muted animate-in fade-in-0 duration-300",
-                                "[&_a]:text-primary [&_a]:underline",
-                                "[&_b]:font-semibold [&_b]:text-fg",
-                                "[&_code]:text-[0.92em] [&_code]:text-fg",
-                                "[&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-4",
-                            )}
-                        >
-                            {conteudo.descricao}
-                        </div>
-                    )}
-                </div>
-            </div>
+            )}
         </CartaoSpotlight>
     );
 }
@@ -151,7 +166,8 @@ function Etapa({ etapa, indice, idioma, ativo, interativo = true, aoAtivar }) {
 export function Methodology() {
     const { t, idioma } = useIdioma();
     const reduzido = useReducedMotion();
-    const pinado = useConsultaDeMidia(CONSULTA_PIN);
+    const consultaPin = useConsultaDeMidia(CONSULTA_PIN);
+    const pinado = consultaPin && !reduzido;
     const duracaoTroca = reduzido ? 0 : 0.18;
 
     const [passo, setPasso] = useState({ indice: 0, direcao: 1, anterior: null });
@@ -163,6 +179,8 @@ export function Methodology() {
 
     useGSAP(
         () => {
+            if (reduzido) return undefined;
+
             const mm = gsap.matchMedia();
 
             mm.add(CONSULTA_PIN, () => {
@@ -206,7 +224,7 @@ export function Methodology() {
 
             return () => mm.revert();
         },
-        { scope: container, dependencies: [] },
+        { scope: container, dependencies: [reduzido] },
     );
 
     const irParaEtapa = useCallback((indice) => {

@@ -1,7 +1,7 @@
-import { useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useState } from "react";
+import { Dialog } from "radix-ui";
 import { motion } from "motion/react";
-import { Download, ExternalLink, X, Info, Dna } from "lucide-react";
+import { Dna, Download, ExternalLink, Info, X } from "lucide-react";
 import "react-medium-image-zoom/dist/styles.css";
 
 import { cn } from "@/lib/utils";
@@ -9,7 +9,7 @@ import { asset } from "@/lib/assets";
 import { useIdioma } from "@/i18n/contexto";
 import { gradienteIucn, tintaIucn } from "@/lib/iucn";
 import { autorDaFoto, descricao, nomeComum } from "@/lib/especies";
-import { abrirAtribuicao } from "@/lib/atribuicoes";
+import { resolverUrlAtribuicao, urlAtribuicaoEmCache } from "@/lib/atribuicoes";
 import { existe } from "@/data/arquivos-ausentes";
 import { Figura } from "@/components/ui/figura";
 import { AbasPapel } from "@/features/analises/AbasPapel";
@@ -54,10 +54,10 @@ function PainelDaAmostra({ amostra, especie }) {
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-300/80 bg-white p-3.5 shadow-sm">
                 <a
-                    href={`https://www.ncbi.nlm.nih.gov/sra/?term=${amostra.sra}`}
+                    href={`https://www.ncbi.nlm.nih.gov/sra/?term=${encodeURIComponent(amostra.sra)}`}
                     target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-river-300/70 bg-river-50 px-3 py-1.5 text-sm font-bold text-river-900 shadow-xs transition-all hover:bg-river-100 hover:border-river-500"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-river-300/70 bg-river-50 px-3 py-1.5 text-sm font-bold text-river-900 shadow-xs transition-all hover:border-river-500 hover:bg-river-100"
                     title={t("especie.verNoSra", { sra: amostra.sra })}
                 >
                     <Dna className="size-4 text-river-600" />
@@ -82,7 +82,7 @@ function PainelDaAmostra({ amostra, especie }) {
                 </div>
             </div>
 
-            <div className="min-h-[400px]">
+            <div className="min-h-[360px]">
                 <AbasDaAmostra amostra={amostra} especie={especie} />
             </div>
         </div>
@@ -90,11 +90,29 @@ function PainelDaAmostra({ amostra, especie }) {
 }
 
 /**
- * Modal de Detalhe da Espécie com aproveitamento amplo da tela (Dashboard Split-View).
+ * Modal de Detalhe da Espécie com Split-View no desktop e rolagem unificada
+ * no mobile (evita comprimir os gráficos em uma tira estreita abaixo da foto).
  */
 export function DetalheEspecie({ especie, aoFechar }) {
     const { t, idioma } = useIdioma();
-    const [erroAtribuicao, setErroAtribuicao] = useState(false);
+    const [urlAtribuicao, setUrlAtribuicao] = useState(() =>
+        especie ? urlAtribuicaoEmCache(especie.id) : null,
+    );
+
+    useEffect(() => {
+        if (!especie) return undefined;
+        let ativo = true;
+        resolverUrlAtribuicao(especie.id)
+            .then((url) => {
+                if (ativo) setUrlAtribuicao(url);
+            })
+            .catch(() => {
+                if (ativo) setUrlAtribuicao(null);
+            });
+        return () => {
+            ativo = false;
+        };
+    }, [especie]);
 
     if (!especie) return null;
 
@@ -106,22 +124,21 @@ export function DetalheEspecie({ especie, aoFechar }) {
     return (
         <Dialog.Root open={Boolean(especie)} onOpenChange={(aberto) => !aberto && aoFechar()}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200" />
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
                 <Dialog.Content
                     className={cn(
                         "fixed left-1/2 top-1/2 z-50 flex flex-col",
-                        "w-[min(96vw,98rem)] h-[min(94vh,60rem)] max-h-[94vh]",
+                        "h-[min(94vh,60rem)] max-h-[94vh] w-[min(96vw,98rem)]",
                         "-translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl",
-                        "border border-primary/25 bg-bg/95 backdrop-blur-xl shadow-2xl text-fg",
-                        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200",
+                        "border border-primary/25 bg-bg/95 text-fg shadow-2xl backdrop-blur-xl",
+                        "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
                         "focus:outline-hidden",
                     )}
                     aria-describedby={undefined}
                 >
-                    {/* Faixa Superior IUCN */}
                     {status && (
                         <div
-                            className="flex items-center justify-between px-6 py-2 text-xs font-bold tracking-wide shrink-0"
+                            className="flex shrink-0 items-center justify-between px-6 py-2 text-xs font-bold tracking-wide"
                             style={{
                                 backgroundImage: gradienteIucn(status),
                                 color: tintaIucn(status),
@@ -130,7 +147,7 @@ export function DetalheEspecie({ especie, aoFechar }) {
                             <span>
                                 {t("especie.statusIucn")}: {t(`iucn.${status}`)} ({status})
                             </span>
-                            <span className="opacity-90">
+                            <span className="opacity-95">
                                 {amostras.length}{" "}
                                 {amostras.length === 1
                                     ? t("visualizador.amostra")
@@ -139,14 +156,13 @@ export function DetalheEspecie({ especie, aoFechar }) {
                         </div>
                     )}
 
-                    {/* Cabeçalho Principal */}
-                    <div className="flex items-center justify-between gap-4 border-b border-border/80 px-6 py-3.5 shrink-0 bg-card/40">
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
-                            <Dialog.Title className="font-display text-xl font-bold italic text-fg md:text-2xl truncate">
+                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border/80 bg-card/40 px-6 py-3.5">
+                        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <Dialog.Title className="truncate font-display text-xl font-bold italic text-fg md:text-2xl">
                                 {especie.especie}
                             </Dialog.Title>
                             {popular && (
-                                <span className="text-sm font-medium text-primary/90 truncate">
+                                <span className="truncate text-sm font-medium text-primary/90">
                                     — {popular}
                                 </span>
                             )}
@@ -154,19 +170,18 @@ export function DetalheEspecie({ especie, aoFechar }) {
 
                         <Dialog.Close
                             aria-label={t("especie.fechar")}
-                            className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-elevated/70 text-fg-muted transition-all hover:border-primary hover:text-fg hover:scale-105 focus:outline-hidden"
+                            className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-elevated text-fg-muted transition-all hover:scale-105 hover:border-primary hover:text-fg focus:outline-hidden"
                         >
                             <X className="size-4.5" />
                         </Dialog.Close>
                     </div>
 
-                    {/* Corpo Principal com Split-View no Desktop */}
-                    <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-                        {/* Painel Esquerdo: Identificação, Foto e Descrição */}
-                        <div className="lg:w-[380px] xl:w-[420px] 2xl:w-[460px] shrink-0 p-5 md:p-6 overflow-y-auto border-b lg:border-b-0 lg:border-r border-border/70 flex flex-col gap-4 bg-card/30">
+                    {/* Rolagem unificada no mobile; split-view independente a partir de lg. */}
+                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+                        <div className="flex shrink-0 flex-col gap-4 border-b border-border/70 bg-card/30 p-5 md:p-6 lg:w-[380px] lg:overflow-y-auto lg:border-b-0 lg:border-r xl:w-[420px] 2xl:w-[460px]">
                             <motion.div
                                 layoutId={`foto-${especie.id}`}
-                                className="overflow-hidden rounded-2xl border border-primary/20 bg-surface-elevated shadow-md aspect-4/3"
+                                className="aspect-4/3 overflow-hidden rounded-2xl border border-primary/20 bg-surface-elevated shadow-md"
                             >
                                 <Figura
                                     src={especie.path}
@@ -176,40 +191,34 @@ export function DetalheEspecie({ especie, aoFechar }) {
                                 />
                             </motion.div>
 
-                            {/* Créditos da Imagem */}
                             <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-3">
-                                <div className="flex items-center gap-2">
+                                <div className="flex min-w-0 items-center gap-2">
                                     <img
                                         src={asset("images/by-nc-sa.png")}
                                         alt="CC BY-NC-SA"
-                                        className="h-4 w-auto"
+                                        className="h-4 w-auto shrink-0"
                                         loading="lazy"
                                     />
-                                    {autor && (
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                const ok = await abrirAtribuicao(especie.id).catch(
-                                                    () => false,
-                                                );
-                                                setErroAtribuicao(!ok);
-                                            }}
-                                            title={t("especie.verLicenca")}
-                                            className="truncate text-xs text-fg-muted underline underline-offset-2 hover:text-primary transition-colors cursor-pointer"
-                                        >
-                                            {t("especie.atribuicao", { autor })}
-                                        </button>
-                                    )}
+                                    {autor &&
+                                        (urlAtribuicao ? (
+                                            <a
+                                                href={urlAtribuicao}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title={t("especie.verLicenca")}
+                                                className="truncate text-xs text-fg-muted underline underline-offset-2 transition-colors hover:text-primary"
+                                            >
+                                                {t("especie.atribuicao", { autor })}
+                                            </a>
+                                        ) : (
+                                            <span className="truncate text-xs text-fg-muted">
+                                                {t("especie.atribuicao", { autor })}
+                                            </span>
+                                        ))}
                                 </div>
-                                {erroAtribuicao && (
-                                    <span className="text-xs text-danger">
-                                        {t("especie.indisponivel")}
-                                    </span>
-                                )}
                             </div>
 
-                            {/* Descrição e Ficha Biológica */}
-                            <div className="space-y-2 flex-1">
+                            <div className="flex-1 space-y-2">
                                 {popular && (
                                     <div>
                                         <p className="text-[0.7rem] font-bold uppercase tracking-wider text-fg-subtle">
@@ -220,22 +229,22 @@ export function DetalheEspecie({ especie, aoFechar }) {
                                 )}
 
                                 <div className="pt-1">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle mb-1 flex items-center gap-1.5">
+                                    <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fg-subtle">
                                         <Info className="size-3.5 text-primary" />
                                         <span>{t("especie.descricaoBiologica")}</span>
                                     </p>
-                                    <p className="text-sm leading-relaxed text-fg-muted text-pretty">
+                                    <p className="text-pretty text-sm leading-relaxed text-fg-muted">
                                         {descricao(especie, idioma) || t("especie.semNomePopular")}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Painel Direito: Análises e Dados Genômicos */}
-                        <div className="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto bg-(--paper-soft) flex flex-col">
+                        <div className="flex min-w-0 flex-1 flex-col bg-(--paper-soft) p-4 md:p-6 lg:overflow-y-auto">
                             {amostras.length > 0 ? (
                                 <AbasPapel
-                                    className="flex-1 flex flex-col"
+                                    key={especie.id}
+                                    className="flex flex-1 flex-col"
                                     abas={amostras.map((amostra, indice) => ({
                                         valor: amostra.sra,
                                         rotulo: `${t("especie.amostra")} ${indice + 1}`,

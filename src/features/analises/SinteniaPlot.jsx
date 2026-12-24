@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
-import { milhar } from "@/lib/format";
+import { milhar, ordinal } from "@/lib/format";
+import { useConsultaDeMidia } from "@/hooks/useConsultaDeMidia";
 import { SeletorDeModo } from "./SeletorDeModo";
 import Plot from "./Plot";
 import { useAnalise } from "./dados";
 import { EstadoCarga } from "./EstadoCarga";
 import { useIdioma as useLanguage } from "@/i18n/contexto";
 import {
-  AXIS_LINE, DIVERGENTE, INK_MUTED, INK_SECONDARY,
+  AXIS_LINE, DIVERGENTE, FONTE, INK_MUTED, INK_SECONDARY,
   eixo, layoutBase, tintaLegivel, OK, ATENCAO,
 } from "./tema";
 
@@ -24,6 +25,13 @@ const TEXTOS = {
     pb: "pb",
     semDados: "Sem dados de sintenia para esta amostra.",
     divergente: "fora da ordem consenso das 100 amostras",
+    classes: {
+      pcg: "PCG",
+      rrna: "rRNA",
+      trna: "tRNA",
+      control: "região controle",
+      outro: "não identificado",
+    },
     ajuda: {
       posicao: "Cada bloco ocupa a fração do mitogenoma que ocupa de fato. Genes da fita + acima da linha, da fita − abaixo.",
       ordem: "Caixas de largura igual: um rearranjo apareceria como deslocamento de coluna.",
@@ -46,6 +54,13 @@ const TEXTOS = {
     pb: "bp",
     semDados: "No synteny data for this sample.",
     divergente: "outside the consensus order of the 100 samples",
+    classes: {
+      pcg: "PCG",
+      rrna: "rRNA",
+      trna: "tRNA",
+      control: "control region",
+      outro: "unidentified",
+    },
     ajuda: {
       posicao: "Each block spans the fraction of the mitogenome it actually occupies. + strand above the line, − strand below.",
       ordem: "Equal-width boxes: a rearrangement would show up as a column shift.",
@@ -79,6 +94,8 @@ export default function SinteniaPlot({ sras, altura }) {
   const t = TEXTOS[language];
   const { dados, erro, carregando } = useAnalise("sintenia");
   const [modo, setModo] = useState("posicao");
+  const telaMedia = useConsultaDeMidia("(min-width: 768px)");
+  const margemEsquerda = telaMedia ? 150 : 96;
 
   const amostras = useMemo(
     () => (dados ? sras.filter((sra) => dados.amostras[sra]) : []),
@@ -169,9 +186,11 @@ export default function SinteniaPlot({ sras, altura }) {
         grupo.poligonoY.push(dentro, dentro, fora, fora, dentro, null);
 
         const yCentro = (dentro + fora) / 2;
+        const classeId = dados.gene_classe[gene];
+        const classeRotulo = t.classes[classeId] || dados.classes[classeId] || "";
         const infoGene =
-          `<b>${rotulo}</b> · ${dados.classes[dados.gene_classe[gene]] || ""}` +
-          `<br>${sra} · ${t.fita} ${fita > 0 ? "+" : "−"} · ${i + 1}ª ${t.naOrdem}` +
+          `<b>${rotulo}</b> · ${classeRotulo}` +
+          `<br>${sra} · ${t.fita} ${fita > 0 ? "+" : "−"} · ${ordinal(i + 1, language)} ${t.naOrdem}` +
           `<br>${milhar(inicio + 1, language)}–${milhar(fim, language)} (${milhar(fim - inicio, language)} ${t.pb})` +
           (divergente ? `<br><b>${t.divergente}</b>` : "");
 
@@ -199,7 +218,7 @@ export default function SinteniaPlot({ sras, altura }) {
             text: emOrdem ? rotulo.replace(/^tRNA-/, "") : rotulo,
             showarrow: false, xanchor: "center", yanchor: "middle",
             font: { size: emOrdem ? 8 : 9, color: tintaLegivel(corDoGene(dados, gene)),
-                    family: "Helvetica, Arial, sans-serif" },
+                    family: FONTE },
             textangle: emOrdem ? -90 : 0,
           });
         }
@@ -228,6 +247,7 @@ export default function SinteniaPlot({ sras, altura }) {
       data: traces,
       layout: layoutBase({
         height: altura || Math.max(220, 120 + amostras.length * ALTURA_FAIXA),
+        margin: { l: margemEsquerda, r: 20, t: 16, b: 52 },
         shapes: formas,
         annotations: anotacoes,
         xaxis: eixo({
@@ -254,7 +274,7 @@ export default function SinteniaPlot({ sras, altura }) {
       }),
       ordensUsadas,
     };
-  }, [dados, amostras, modo, altura, t, language]);
+  }, [dados, amostras, modo, altura, t, language, margemEsquerda]);
 
   if (carregando || erro || !dados) {
     return <EstadoCarga carregando={carregando} erro={erro} />;

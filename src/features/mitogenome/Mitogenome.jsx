@@ -42,11 +42,12 @@ export function Mitogenome() {
     const mapa = useMemo(() => {
         if (!sintenia.dados?.amostras[sra]) return null;
 
-        // O tamanho da região controle vive no outro conjunto, medido por
-        // espécie. Ver a nota longa em `geometria.js` sobre por que ele é
-        // necessário para o círculo não mentir.
-        const especie = sintenia.dados.amostras[sra].especie.replace(/ /g, "_");
-        const controlePb = repeticoes.dados?.individuos?.[especie]?.cr_pb;
+        // Usa `sra_para_especie` (gerado pelo pipeline) para casar corretamente
+        // grafias divergentes como `Apistogramma_sp'Cuieiras'`.
+        const chaveIndividuo =
+            repeticoes.dados?.sra_para_especie?.[sra] ??
+            sintenia.dados.amostras[sra].especie.replace(/ /g, "_");
+        const controlePb = repeticoes.dados?.individuos?.[chaveIndividuo]?.cr_pb;
 
         // O tema entra aqui e não no componente do desenho porque é a paleta dos
         // ARCOS que muda: `sintenia.json` traz um par claro/escuro por gene, e a
