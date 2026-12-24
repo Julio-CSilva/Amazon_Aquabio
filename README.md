@@ -12,10 +12,10 @@
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
-![Chakra UI](https://img.shields.io/badge/Chakra_UI-2-319795?logo=chakraui&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-222?logo=github&logoColor=white)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20634179.svg)](https://doi.org/10.5281/zenodo.20634179)
-![License: MIT](https://img.shields.io/badge/C%C3%B3digo-MIT-green)
+![Licença: Pesquisa NC · Sem IA](https://img.shields.io/badge/Licen%C3%A7a-Pesquisa_NC_%C2%B7_Sem_IA-amber)
 ![Imagens](https://img.shields.io/badge/Imagens-CC_BY--NC--SA-blue)
 
 </div>
@@ -43,15 +43,16 @@ O projeto é mantido pelo grupo **BioME (Bioinformatics Multidisciplinary Enviro
 
 ## ✨ Funcionalidades
 
-- 🌍 **Bilíngue (PT-BR / EN)** — alternância de idioma em tempo real via React Context.
-- 🐟 **Galeria de espécies** — busca por nome comum, nome científico ou código SRA, com filtro por status da IUCN Red List.
-- 🔬 **Modal de detalhes** — ficha de cada espécie com descrição, licença de imagem, abas por amostra e carrossel das análises, com *zoom* e download de FASTA / NCBI / Genes FASTA.
-- 🧪 **Ferramenta de comparação** — seleção de múltiplas amostras (SRAs) e visualização comparativa em nova aba.
-- 🗺️ **Mapa interativo** — distribuição das 34 espécies na bacia amazônica (mapa embutido).
-- 📚 **Metodologia interativa** — cards por etapa do pipeline, com diagrama e regiões destacadas em modal.
-- 👥 **Carrossel de pesquisadores** — com links para Lattes, LinkedIn e ORCID.
+- 🌍 **Bilíngue (PT-BR / EN) e tema claro/escuro** — alternância em tempo real com detecção do navegador e persistência em `localStorage`.
+- 🧬 **Mapa circular SVG do mitogenoma** — desenho interativo dos 37 genes e da região controle a partir de `sintenia.json` e `tandem_repeats.json`.
+- 🐟 **Galeria de espécies** — busca por nome comum, nome científico ou código SRA, com chips de filtro por status da IUCN Red List.
+- 🔬 **Modal de detalhes (Split-View)** — ficha de cada espécie com descrição, licença de imagem, abas por amostra e abas das 5 análises, com *zoom* e download de FASTA / NCBI / Genes FASTA.
+- 🧪 **Ferramenta de comparação** — busca e seleção de múltiplas amostras (SRAs) com ilha flutuante e visualização comparativa em nova aba.
+- 🗺️ **Mapa interativo (Leaflet)** — 1.136 ocorrências na bacia amazônica com filtro por espécie, carregado sob demanda.
+- 📚 **Metodologia guiada por rolagem** — cena com *pin* (GSAP ScrollTrigger) percorrendo as 5 etapas e seus respectivos destaques no fluxograma.
+- 👥 **Equipe de pesquisadores** — grade pesquisável com filtros por área, modal de biografia completa e links para Lattes, LinkedIn e ORCID.
 - 📨 **Formulário de contato** — envio de mensagens via [EmailJS](https://www.emailjs.com/) + mapa de localização institucional.
-- 📱 **Responsivo** — layout adaptado para *desktop* e *mobile* (menu *drawer*, grids fluidos).
+- 📱 **Responsivo e acessível** — layout adaptado para *desktop* e *mobile*, suporte a `prefers-reduced-motion` e navegação por teclado.
 
 ---
 
@@ -200,7 +201,7 @@ RSCU publicado estão em [`pipeline/README.md`](pipeline/README.md).
 
 ## 🗂️ Modelo de dados
 
-O conteúdo é orientado por dados, definido em [`src/fotos.json`](src/fotos.json). Cada **espécie** contém uma
+O conteúdo é orientado por dados, definido em [`src/data/especies.json`](src/data/especies.json). Cada **espécie** contém uma
 lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arquivos gerados pelo pipeline.
 
 ```jsonc
@@ -214,15 +215,12 @@ lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arqui
   "descricao_en": "...",               // descrição (EN)
   "redlist_status": "LC",              // status IUCN: NE, DD, LC, NT, VU, EN, CR, EW, EX
   "id": 0,
-  "tagId": 2,
   "amostras": [
     {
       "id": 1,
       "sra": "ERR10768189",            // código de acesso NCBI SRA
       "path_mito_circularized": "images/b8/circularized/...png",
       "path_trna":              "images/b8/trna/...png",
-      "path_circos":            "images/b8/circos/...png",
-      "path_coverage":          "images/b8/coverage/...png",
       "path_fasta":             "docs/b8/fasta/...fa",       // download: mitogenoma
       "path_gensFasta":         "docs/b8/gens_fasta/...fa",  // download: genes
       "path_NCBI":              "docs/b8/NCBI/...txt"         // download: metadados
@@ -231,11 +229,12 @@ lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arqui
 }
 ```
 
-> 📌 **Para adicionar uma espécie/amostra:** insira o objeto em `src/fotos.json` e coloque as imagens/arquivos
-> correspondentes nas pastas de `public/images/b8/...` e `public/docs/b8/...`, mantendo o padrão de nomes dos `path_*`.
+> 📌 **Para adicionar uma espécie/amostra:** insira o objeto em `src/data/especies.json`, coloque as imagens/arquivos
+> correspondentes nas pastas de `public/images/b8/...` e `public/docs/b8/...`, rode `python3 pipeline/build_all.py` e
+> `npm run imagens`.
 
-O arquivo [`src/by_links.json`](src/by_links.json) guarda as imagens de atribuição (em *base64*), associadas a
-cada espécie pelo `id`.
+O arquivo [`public/data/atribuicoes.json`](public/data/atribuicoes.json) indexa os comprovantes de licença em
+`public/images/attributions/`, associados a cada espécie pelo `id`.
 
 ---
 
@@ -283,6 +282,8 @@ do GitHub Pages.
 | `npm run build` | *Build* de produção em `dist/`. Dispara `prebuild` antes. |
 | `npm run preview` | Pré-visualiza a *build* localmente, no subcaminho real. |
 | `npm run lint` | ESLint em todo o projeto (zero avisos tolerados). |
+| `npm test` | Testes unitários JS (`node --test`: i18n, contraste IUCN, geometria, formatação). |
+| `npm run test:pipeline` | Testes unitários Python (stdlib `unittest`) do pipeline e integridade de dados. |
 | `npm run imagens` | Gera as variantes AVIF/WebP que faltam e atualiza o manifesto. |
 | `npm run imagens:forcar` | Regera todas as variantes, mesmo as existentes. |
 | `npm run conferir-arquivos` | Acusa caminhos citados em `especies.json` e ausentes em `public/`. |
@@ -316,13 +317,11 @@ npm run deploy   # publica dist/ na branch gh-pages
 
 O pipeline bioinformático apresentado na seção **Metodologia** do site segue cinco etapas:
 
-1. **Seleção da amostra** — espécies escolhidas por endemicidade, relevância econômica/evolutiva e baixa
-   representatividade mitogenômica no NCBI (mínimo de 3 conjuntos de dados por espécie, WGS Illumina *paired-end*).
-2. **Montagem dos mitogenomas** — pipeline [Mitomine](https://github.com/gleisonm/mitomine) com **NOVOPlasty v4.3**
-   (semente *Pygocentrus nattereri*, `NC_015840.1`), **Unicycler v0.5.0**, **BWA v0.7.12** e validação cruzada com **BLAST v2.16**.
-3. **Anotação genômica** — anotação dupla com **MitoAnnotator / MitoFish v4.03** e **MITOS2 v2.1.9** (código genético de vertebrados, RefSeq63 Metazoa).
-4. **Análises e região reguladora** — PCGs, tRNAs, rRNAs e D-loop; alinhamentos com **MAFFT v7**, estruturas de tRNA com **tRNAscan-SE v2.0** + **R2DT v24**, repetições com **Tandem Repeats Finder v4.10.0**.
-5. **Validação e controle de qualidade** — detecção de heteroplasmia/NUMTs com **NOVOPlasty v4.3.1**, RSCU com **CaiCal v1.4** + Python, verificação dos 37 genes (13 PCGs, 22 tRNAs, 2 rRNAs) e correlação de Spearman em **R v4.4.1**.
+1. **Seleção da amostra** — mineração automatizada no NCBI (E-utilities / Entrez) filtrando por `ILLUMINA`, `PAIRED` e `WGS` para espécies com lacuna no GenBank (100 mitogenomas de 34 espécies, com destaque para `PRJEB48774`).
+2. **Montagem dos mitogenomas** — pipeline [Mitomine](https://github.com/gleisonm/mitomine) em Nextflow com **NOVOPlasty v4.3** (semente *Pygocentrus nattereri*, `NC_015840.1`), validação cruzada com **BWA-MEM** + **Bedtools v2.30** + **Unicycler**, **BLAST v2.16** e *Heteroplasmy Caller*.
+3. **Anotação funcional** — anotação dupla dos 37 genes e da região controle com **MitoAnnotator / MitoFish v4.03** e **MITOS2 v2.1.9**.
+4. **Geração de primers** — desenho espécie a espécie no [Primer-BLAST](https://www.ncbi.nlm.nih.gov/tools/primer-blast/) (70–250 pb, Tm 57–63 °C) e primers de família via consenso (**MAFFT v7** + **EMBOSS Cons v6.5.7**).
+5. **Análises bioinformáticas** — filogenia por máxima verossimilhança (**MAFFT v7**, **MEGA 11**, **IQ-TREE v2.3.6**, **iTOL v6.9.1**) e suíte Python v3.12.5 para RSCU, repetições em tandem (TRF v4.10.0), sintenia, heteroplasmia, skew composicional, cobertura (**SAMtools v1.24**) e sobreposições intergênicas.
 
 ---
 
@@ -389,8 +388,11 @@ Ou utilize o formulário de contato disponível na própria aplicação.
 
 ## 📄 Licença
 
-- **Código-fonte:** licenciado sob a **[Licença MIT](LICENSE)** — uso, cópia, modificação e redistribuição livres, mantendo o aviso de copyright.
-- **Imagens das espécies:** disponibilizadas sob **[CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, com a devida atribuição aos respectivos autores (campo `by` no dataset).
+- **Código-fonte, site e dados derivados:** regidos pela **[Licença de Pesquisa Não-Comercial e Sem Treinamento de IA (v1.0)](LICENSE)**:
+  - ✅ **Permitido:** uso, cópia, reprodução, modificação e redistribuição para fins acadêmicos, educacionais e de pesquisa científica não-comercial, mantendo o aviso de copyright, a licença e a citação do projeto (`DOI: 10.5281/zenodo.20634179`).
+  - 🚫 **Proibido (Venda / Uso Comercial):** vedada a venda, licenciamento comercial ou incorporação em produtos/serviços com fins lucrativos sem autorização prévia por escrito do BioME / IMD / UFRN.
+  - 🚫 **Proibido (Treinamento de IA):** vedado o uso do código, textos, gráficos, imagens ou datasets para treinamento, ajuste fino (*fine-tuning*), destilação ou coleta automatizada (*scraping*/TDM) para modelos de Inteligência Artificial / Aprendizado de Máquina (com sinalização técnica em `public/robots.txt` e `<meta name="tdm-reservation" content="1">`).
+- **Imagens das espécies:** disponibilizadas sob **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, com a devida atribuição aos respectivos autores (campo `by` no dataset e comprovantes em `public/images/attributions/`).
 
 ---
 

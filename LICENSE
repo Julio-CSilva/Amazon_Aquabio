@@ -1,21 +1,101 @@
-MIT License
+Amazon Aquabio Academic Research, Non-Commercial & No-AI License (v1.0)
 
-Copyright (c) 2024-2026 BioME - Bioinformatics Multidisciplinary Environment (IMD/UFRN)
+Copyright (c) 2024-2026 BioME - Bioinformatics Multidisciplinary Environment
+Instituto Metrópole Digital (IMD) / Universidade Federal do Rio Grande do Norte (UFRN)
+DOI: https://doi.org/10.5281/zenodo.20634179
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+================================================================================
+1. SCOPE
+================================================================================
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This license governs the source code, web platform, documentation, analytical
+pipelines, visualizations, and original derived datasets of the Amazon Aquabio
+project (collectively, the "Work"), except where third-party terms explicitly
+apply:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+  a) Species photographs curated in `public/images/b3/` and their attribution
+     records in `public/images/attributions/` remain subject to their respective
+     Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
+     terms and author credits.
+  b) Raw sequencing records obtained from public repositories (e.g., NCBI/SRA)
+     remain subject to the policies of their originating databases.
+
+================================================================================
+2. PERMITTED USES (RESEARCH, EDUCATION & REPRODUCTION)
+================================================================================
+
+Permission is hereby granted, free of charge, to any person or institution
+obtaining a copy of the Work to use, copy, reproduce, study, modify, adapt,
+publish, and redistribute the Work SOLELY for non-commercial academic,
+educational, or scientific research purposes, subject to the following
+conditions:
+
+  a) Attribution: The above copyright notice, this license text, and proper
+     academic attribution (citing the Amazon Aquabio project and DOI
+     10.5281/zenodo.20634179) MUST be retained in all copies, reproductions,
+     scientific publications, or derivative works.
+  b) Share-Alike Notice: Any redistributed or modified version of the Work must
+     clearly indicate the changes made and preserve these same Non-Commercial
+     and No-AI Training restrictions.
+
+================================================================================
+3. PROHIBITED USES
+================================================================================
+
+  a) No Commercial Use or Sale:
+     You may NOT sell, offer for sale, rent, lease, commercially license,
+     sublicense for commercial gain, or incorporate the Work (in whole or in
+     part) into any commercial product, paid service, or for-profit activity
+     without prior written authorization from BioME / IMD / UFRN.
+
+  b) No AI / Machine Learning Training & TDM Opt-Out:
+     You may NOT use the Work — including its source code, text, images,
+     visualizations, or derived datasets — to train, fine-tune, validate,
+     distill, evaluate, or build Artificial Intelligence (AI), Machine Learning
+     (ML), or Large Language Model (LLM) systems, nor perform automated
+     scraping, harvesting, or Text and Data Mining (TDM) for the purpose of
+     constructing datasets for AI/ML training.
+
+     The copyright holders expressly reserve all rights regarding Text and Data
+     Mining (TDM) for AI/ML training, including under Article 4(3) of Directive
+     (EU) 2019/790 and equivalent provisions in other jurisdictions.
+
+================================================================================
+4. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+================================================================================
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS,
+RESEARCHERS, OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE WORK.
+
+================================================================================
+5. CONTACT FOR PERMISSIONS
+================================================================================
+
+For commercial licensing inquiries or written exceptions, contact:
+Bioinformatics Multidisciplinary Environment (BioME) — IMD / UFRN
+Corresponding author: Jorge Estefano Santana de Souza <jorge@imd.ufrn.br>
+
+--------------------------------------------------------------------------------
+RESUMO EM PORTUGUÊS (referência informativa; em caso de conflito, prevalece o
+texto integral acima)
+--------------------------------------------------------------------------------
+
+Este projeto é um trabalho de pesquisa científica do grupo BioME (IMD/UFRN):
+
+  - PERMITIDO: reproduzir, copiar, estudar, modificar e redistribuir para fins
+    acadêmicos, educacionais e de pesquisa científica não-comercial, mantendo o
+    aviso de copyright, esta licença e a citação do projeto (DOI
+    10.5281/zenodo.20634179).
+  - PROIBIDO (Venda / Uso Comercial): é vedada a venda, comercialização ou
+    incorporação em produtos ou serviços com fins lucrativos sem autorização
+    prévia por escrito do BioME / IMD / UFRN.
+  - PROIBIDO (Treinamento de IA): é vedado utilizar o código, textos, gráficos,
+    imagens ou conjuntos de dados para treinar, ajustar (fine-tuning), destilar
+    ou alimentar modelos de Inteligência Artificial / Aprendizado de Máquina,
+    bem como realizar coleta automatizada (scraping/TDM) com essa finalidade.
+  - FOTOS DE TERCEIROS: as fotografias das espécies permanecem sob licença
+    CC BY-NC-SA 4.0, com atribuição aos respectivos autores.
