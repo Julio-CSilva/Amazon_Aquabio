@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, ChevronUp, Sparkles, X } from "lucide-react";
+import { CheckCheck, ChevronDown, ChevronUp, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIdioma } from "@/i18n/contexto";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -21,7 +21,7 @@ function abrirComparacao(sras) {
     if (sras.length === 0) return;
     const params = new URLSearchParams({ sras: sras.join(",") });
     const base = `${window.location.origin}${import.meta.env.BASE_URL}`;
-    window.open(`${base}#/comparador-visual?${params}`, "_blank", "noopener");
+    window.open(`${base}#/comparador-visual?${params}`, "_blank", "noopener,noreferrer");
 }
 
 function CartaoDeEspecie({ especie, selecionados, aoAlternar, aoAlternarTodas }) {
@@ -135,9 +135,31 @@ function Ilha({ quantidade, aoGerar, aoLimpar }) {
 export function Comparator() {
     const { t } = useIdioma();
     const [aberto, setAberto] = useState(false);
+    const [busca, setBusca] = useState("");
     const [selecionados, setSelecionados] = useState(() => new Set());
 
     const lista = useMemo(() => [...selecionados], [selecionados]);
+
+    const especiesFiltradas = useMemo(() => {
+        const termo = busca.trim().toLowerCase();
+        if (!termo) return especies;
+        return especies.filter(
+            (especie) =>
+                especie.especie.toLowerCase().includes(termo) ||
+                especie.nome?.toLowerCase().includes(termo) ||
+                especie.nome_en?.toLowerCase().includes(termo) ||
+                srasDe(especie).some((sra) => sra.toLowerCase().includes(termo)),
+        );
+    }, [busca]);
+
+    const srasVisiveis = useMemo(
+        () => especiesFiltradas.flatMap((especie) => srasDe(especie)),
+        [especiesFiltradas],
+    );
+
+    const todosVisiveisSelecionados =
+        srasVisiveis.length > 0 &&
+        srasVisiveis.every((sra) => selecionados.has(sra));
 
     const alternar = (sra) =>
         setSelecionados((atual) => {
@@ -183,16 +205,69 @@ export function Comparator() {
                 </Reveal>
 
                 {aberto && (
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                        {especies.map((especie) => (
-                            <CartaoDeEspecie
-                                key={especie.especie}
-                                especie={especie}
-                                selecionados={selecionados}
-                                aoAlternar={alternar}
-                                aoAlternarTodas={alternarTodas}
-                            />
-                        ))}
+                    <div className="mt-6 space-y-5">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div className="relative w-full max-w-sm">
+                                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
+                                <input
+                                    type="search"
+                                    value={busca}
+                                    onChange={(e) => setBusca(e.target.value)}
+                                    placeholder={t("comparador.buscar")}
+                                    aria-label={t("comparador.buscar")}
+                                    className="w-full rounded-full border border-border bg-card py-2 pl-9 pr-9 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-primary"
+                                />
+                                {busca && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setBusca("")}
+                                        aria-label={t("galeria.limparBusca")}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg"
+                                    >
+                                        <X className="size-4" />
+                                    </button>
+                                )}
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => alternarTodas(srasVisiveis, true)}
+                                disabled={srasVisiveis.length === 0 || todosVisiveisSelecionados}
+                                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-fg-muted transition-colors hover:border-primary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                <CheckCheck className="size-4" />
+                                {t("comparador.adicionarTodos")}
+                            </button>
+
+                            {selecionados.size > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSelecionados(new Set())}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-sm text-fg-muted transition-colors hover:border-primary hover:text-fg"
+                                >
+                                    <X className="size-4" />
+                                    {t("comparador.limpar")}
+                                </button>
+                            )}
+                        </div>
+
+                        {especiesFiltradas.length === 0 ? (
+                            <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-fg-muted">
+                                {t("comparador.nenhumResultado")}
+                            </p>
+                        ) : (
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                                {especiesFiltradas.map((especie) => (
+                                    <CartaoDeEspecie
+                                        key={especie.especie}
+                                        especie={especie}
+                                        selecionados={selecionados}
+                                        aoAlternar={alternar}
+                                        aoAlternarTodas={alternarTodas}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
