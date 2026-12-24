@@ -123,7 +123,7 @@ def construir() -> dict:
 
     sem_amostra = sorted(set(individuos) - set(sra_para_especie.values()))
     if sem_amostra:
-        c.aviso(f"indivíduos de TR fora do fotos.json: {sem_amostra}")
+        c.aviso(f"indivíduos de TR fora de especies.json: {sem_amostra}")
 
     return {
         "meta": c.carimbo(

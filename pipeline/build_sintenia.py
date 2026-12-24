@@ -23,8 +23,8 @@ navegador.
 A ordem consenso e as features divergentes saem de ``sintenia_io``, calculadas
 sobre as 100 amostras de uma vez — então "divergente" aqui quer dizer divergente
 do conjunto inteiro, não do subconjunto que o usuário escolheu comparar. O
-comparador recalcula o consenso local a partir destes mesmos dados quando o
-usuário compara um recorte.
+comparador usa os índices de ``ordens`` para indicar se o recorte escolhido
+compartilha o mesmo arranjo ou possui ordens distintas.
 
 Uso
 ---
@@ -50,8 +50,9 @@ def _paleta() -> dict[str, dict[str, str]]:
     """
     cores: dict[str, dict[str, str]] = {}
     for canonical in st.GENE_ORDER:
-        claro = st.LIGHT.mark(canonical, sio.PCG)
-        escuro = st.DARK.mark(canonical, sio.PCG)
+        kind = sio.CANONICAL_CLASS.get(canonical, sio.PCG)
+        claro = st.LIGHT.mark(canonical, kind)
+        escuro = st.DARK.mark(canonical, kind)
         cores[canonical] = {"claro": claro.facecolor, "escuro": escuro.facecolor}
     for kind in (sio.TRNA, sio.RRNA, sio.CONTROL, sio.OTHER):
         claro = st.LIGHT.mark("", kind)
@@ -91,7 +92,7 @@ def construir() -> dict:
         sra = amostra.name.split()[0]
         meta = meta_por_sra.get(sra)
         if meta is None:
-            c.aviso(f"amostra fora do fotos.json, ignorada: {amostra.name}")
+            c.aviso(f"amostra fora de especies.json, ignorada: {amostra.name}")
             continue
 
         assinatura = tuple(f.canonical for f in amostra.features)

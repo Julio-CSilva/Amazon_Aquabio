@@ -27,11 +27,17 @@ def main(argv: list[str] | None = None) -> int:
                         help="confere o RSCU contra o consenso do artigo")
     args = parser.parse_args(argv)
 
+    dados_rscu = None
+
+    def _build_rscu():
+        nonlocal dados_rscu
+        dados_rscu = build_rscu.construir()
+        return c.escrever_json(c.SAIDA / "rscu.json", dados_rscu)
+
     etapas = (
         ("sintenia", lambda: c.escrever_json(c.SAIDA / "sintenia.json",
                                              build_sintenia.construir())),
-        ("RSCU", lambda: c.escrever_json(c.SAIDA / "rscu.json",
-                                         build_rscu.construir())),
+        ("RSCU", _build_rscu),
         ("tandem repeats", lambda: c.escrever_json(
             c.SAIDA / "tandem_repeats.json", build_tandem_repeats.construir())),
     )
@@ -46,7 +52,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.validar:
         print("\n== validação do RSCU")
-        return build_rscu.validar(build_rscu.construir())
+        return build_rscu.validar(dados_rscu if dados_rscu is not None
+                                  else build_rscu.construir())
     return 0
 
 
