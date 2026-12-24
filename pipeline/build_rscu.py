@@ -47,31 +47,33 @@ import _comum as c
 
 import sintenia_io as sio  # noqa: E402
 
-#: Código genético mitocondrial de vertebrados. ``*`` é parada.
-CODIGO: dict[str, str] = {}
-for _b1 in "TCAG":
-    for _b2 in "TCAG":
-        for _b3 in "TCAG":
-            _codon = _b1 + _b2 + _b3
-            _padrao = {
-                "TTT": "F", "TTC": "F", "TTA": "L", "TTG": "L",
-                "CTT": "L", "CTC": "L", "CTA": "L", "CTG": "L",
-                "ATT": "I", "ATC": "I", "ATA": "M", "ATG": "M",
-                "GTT": "V", "GTC": "V", "GTA": "V", "GTG": "V",
-                "TCT": "S", "TCC": "S", "TCA": "S", "TCG": "S",
-                "CCT": "P", "CCC": "P", "CCA": "P", "CCG": "P",
-                "ACT": "T", "ACC": "T", "ACA": "T", "ACG": "T",
-                "GCT": "A", "GCC": "A", "GCA": "A", "GCG": "A",
-                "TAT": "Y", "TAC": "Y", "TAA": "*", "TAG": "*",
-                "CAT": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
-                "AAT": "N", "AAC": "N", "AAA": "K", "AAG": "K",
-                "GAT": "D", "GAC": "D", "GAA": "E", "GAG": "E",
-                "TGT": "C", "TGC": "C", "TGA": "W", "TGG": "W",
-                "CGT": "R", "CGC": "R", "CGA": "R", "CGG": "R",
-                "AGT": "S", "AGC": "S", "AGA": "*", "AGG": "*",
-                "GGT": "G", "GGC": "G", "GGA": "G", "GGG": "G",
-            }
-            CODIGO[_codon] = _padrao[_codon]
+#: Código genético mitocondrial de vertebrados (NCBI transl_table=2). ``*`` é parada.
+_TABELA_VERTEBRADOS: dict[str, str] = {
+    "TTT": "F", "TTC": "F", "TTA": "L", "TTG": "L",
+    "CTT": "L", "CTC": "L", "CTA": "L", "CTG": "L",
+    "ATT": "I", "ATC": "I", "ATA": "M", "ATG": "M",
+    "GTT": "V", "GTC": "V", "GTA": "V", "GTG": "V",
+    "TCT": "S", "TCC": "S", "TCA": "S", "TCG": "S",
+    "CCT": "P", "CCC": "P", "CCA": "P", "CCG": "P",
+    "ACT": "T", "ACC": "T", "ACA": "T", "ACG": "T",
+    "GCT": "A", "GCC": "A", "GCA": "A", "GCG": "A",
+    "TAT": "Y", "TAC": "Y", "TAA": "*", "TAG": "*",
+    "CAT": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
+    "AAT": "N", "AAC": "N", "AAA": "K", "AAG": "K",
+    "GAT": "D", "GAC": "D", "GAA": "E", "GAG": "E",
+    "TGT": "C", "TGC": "C", "TGA": "W", "TGG": "W",
+    "CGT": "R", "CGC": "R", "CGA": "R", "CGG": "R",
+    "AGT": "S", "AGC": "S", "AGA": "*", "AGG": "*",
+    "GGT": "G", "GGC": "G", "GGA": "G", "GGG": "G",
+}
+
+# Ordem canônica de inserção (T, C, A, G) preservada para estabilidade de `rscu.json`.
+CODIGO: dict[str, str] = {
+    b1 + b2 + b3: _TABELA_VERTEBRADOS[b1 + b2 + b3]
+    for b1 in "TCAG"
+    for b2 in "TCAG"
+    for b3 in "TCAG"
+}
 
 AA_TRES_LETRAS = {
     "F": "Phe", "L": "Leu", "I": "Ile", "M": "Met", "V": "Val",
@@ -183,8 +185,8 @@ def rscu(contagem: Counter) -> list[float]:
 
 def ler_grupo(caminho: Path) -> tuple[str, list[float]]:
     """Um TSV agregado do artigo (``CODONS`` / ``AMINOACIDS`` / valores)."""
-    linhas = [linha for linha in csv.reader(caminho.open(encoding="utf-8"),
-                                            delimiter="\t") if any(linhas_ := linha)]
+    with caminho.open(encoding="utf-8") as arquivo:
+        linhas = [linha for linha in csv.reader(arquivo, delimiter="\t") if any(linha)]
     codons = [x.strip() for x in linhas[0][1:] if x.strip()]
     nome = linhas[2][0].strip()
     por_codon = {codon: float(valor) for codon, valor in zip(codons, linhas[2][1:])}

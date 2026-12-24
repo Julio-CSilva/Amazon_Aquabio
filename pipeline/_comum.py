@@ -6,9 +6,9 @@ Os três builds resolvem os mesmos problemas — achar a raiz do repositório,
 saber quais amostras existem, gravar JSON de forma estável e carimbar a
 procedência — então isso mora aqui em vez de repetido três vezes.
 
-A lista de amostras sai de ``src/fotos.json``, não de um ``ls`` da pasta de
-FASTA: o ``fotos.json`` é o que o site de fato exibe, e é ele que amarra SRA à
-espécie. Se um arquivo existir na pasta mas não estiver no dataset, ele não
+A lista de amostras sai de ``src/data/especies.json``, não de um ``ls`` da pasta
+de FASTA: ``especies.json`` é o que o site de fato exibe, e é ele que amarra SRA
+à espécie. Se um arquivo existir na pasta mas não estiver no dataset, ele não
 entra na análise — e o build avisa, porque isso é sintoma de dado solto.
 """
 
@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 RAIZ = Path(__file__).resolve().parent.parent
-FOTOS = RAIZ / "src" / "fotos.json"
+FOTOS = RAIZ / "src" / "data" / "especies.json"
 PUBLIC = RAIZ / "public"
 SAIDA = PUBLIC / "data"
 ENTRADA = Path(__file__).resolve().parent / "dados_entrada"
@@ -62,14 +62,14 @@ def chave_especie(nome: str) -> str:
 
 
 def amostras_do_site() -> list[dict[str, Any]]:
-    """Amostras declaradas em ``src/fotos.json``, achatadas e com a espécie.
+    """Amostras declaradas em ``src/data/especies.json``, achatadas e com a espécie.
 
     Returns:
         Uma entrada por amostra, na ordem do dataset, com ``sra``, ``especie``,
         ``especie_slug``, ``id_especie`` e os caminhos de arquivo da amostra.
 
     Raises:
-        ErroDeDados: Se ``src/fotos.json`` não existir.
+        ErroDeDados: Se ``src/data/especies.json`` não existir.
     """
     if not FOTOS.exists():
         raise ErroDeDados(f"dataset não encontrado: {FOTOS}")

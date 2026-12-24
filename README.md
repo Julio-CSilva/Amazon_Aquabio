@@ -12,10 +12,10 @@
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
-![Chakra UI](https://img.shields.io/badge/Chakra_UI-2-319795?logo=chakraui&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-222?logo=github&logoColor=white)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20634179.svg)](https://doi.org/10.5281/zenodo.20634179)
-![License: MIT](https://img.shields.io/badge/C%C3%B3digo-MIT-green)
+![Licença: Pesquisa NC · Sem IA](https://img.shields.io/badge/Licen%C3%A7a-Pesquisa_NC_%C2%B7_Sem_IA-amber)
 ![Imagens](https://img.shields.io/badge/Imagens-CC_BY--NC--SA-blue)
 
 </div>
@@ -43,15 +43,16 @@ O projeto é mantido pelo grupo **BioME (Bioinformatics Multidisciplinary Enviro
 
 ## ✨ Funcionalidades
 
-- 🌍 **Bilíngue (PT-BR / EN)** — alternância de idioma em tempo real via React Context.
-- 🐟 **Galeria de espécies** — busca por nome comum, nome científico ou código SRA, com filtro por status da IUCN Red List.
-- 🔬 **Modal de detalhes** — ficha de cada espécie com descrição, licença de imagem, abas por amostra e carrossel das análises, com *zoom* e download de FASTA / NCBI / Genes FASTA.
-- 🧪 **Ferramenta de comparação** — seleção de múltiplas amostras (SRAs) e visualização comparativa em nova aba.
-- 🗺️ **Mapa interativo** — distribuição das 34 espécies na bacia amazônica (mapa embutido).
-- 📚 **Metodologia interativa** — cards por etapa do pipeline, com diagrama e regiões destacadas em modal.
-- 👥 **Carrossel de pesquisadores** — com links para Lattes, LinkedIn e ORCID.
+- 🌍 **Bilíngue (PT-BR / EN) e tema claro/escuro** — alternância em tempo real com detecção do navegador e persistência em `localStorage`.
+- 🧬 **Mapa circular SVG do mitogenoma** — desenho interativo dos 37 genes e da região controle a partir de `sintenia.json` e `tandem_repeats.json`.
+- 🐟 **Galeria de espécies** — busca por nome comum, nome científico ou código SRA, com chips de filtro por status da IUCN Red List.
+- 🔬 **Modal de detalhes (Split-View)** — ficha de cada espécie com descrição, licença de imagem, abas por amostra e abas das 5 análises, com *zoom* e download de FASTA / NCBI / Genes FASTA.
+- 🧪 **Ferramenta de comparação** — busca e seleção de múltiplas amostras (SRAs) com ilha flutuante e visualização comparativa em nova aba.
+- 🗺️ **Mapa interativo (Leaflet)** — 1.136 ocorrências na bacia amazônica com filtro por espécie, carregado sob demanda.
+- 📚 **Metodologia guiada por rolagem** — cena com *pin* (GSAP ScrollTrigger) percorrendo as 5 etapas e seus respectivos destaques no fluxograma.
+- 👥 **Equipe de pesquisadores** — grade pesquisável com filtros por área, modal de biografia completa e links para Lattes, LinkedIn e ORCID.
 - 📨 **Formulário de contato** — envio de mensagens via [EmailJS](https://www.emailjs.com/) + mapa de localização institucional.
-- 📱 **Responsivo** — layout adaptado para *desktop* e *mobile* (menu *drawer*, grids fluidos).
+- 📱 **Responsivo e acessível** — layout adaptado para *desktop* e *mobile*, suporte a `prefers-reduced-motion` e navegação por teclado.
 
 ---
 
@@ -73,84 +74,101 @@ O projeto é mantido pelo grupo **BioME (Bioinformatics Multidisciplinary Enviro
 | Categoria | Ferramentas |
 |-----------|-------------|
 | **Core** | [React 18](https://react.dev/), [Vite 6](https://vitejs.dev/) |
-| **Roteamento** | [React Router 6](https://reactrouter.com/) (`createHashRouter`) |
-| **UI / Estilo** | [Chakra UI](https://chakra-ui.com/), [styled-components](https://styled-components.com/), [Framer Motion](https://www.framer.com/motion/) |
+| **Roteamento** | [React Router 7](https://reactrouter.com/) (`createHashRouter`, rotas *lazy*) |
+| **UI / Estilo** | [Tailwind CSS 4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/) sobre [Radix](https://www.radix-ui.com/) |
+| **Animação** | [Motion](https://motion.dev/) (gestos, layout, `AnimatePresence`), [GSAP + ScrollTrigger](https://gsap.com/) (cenas dirigidas pela rolagem: tinta de seção, traçado do mitogenoma, pin da metodologia, fita de sequência, réguas dos títulos) |
 | **Gráficos** | [Plotly.js](https://plotly.com/javascript/) (bundle `cartesian`, carregado sob demanda) |
-| **Zoom de imagem** | [react-medium-image-zoom](https://github.com/rpearce/react-medium-image-zoom) |
-| **Ícones / UX** | [react-icons](https://react-icons.github.io/react-icons/), [react-countup](https://github.com/glennreyes/react-countup), [react-intersection-observer](https://github.com/thebuilder/react-intersection-observer) |
+| **Mapa** | [Leaflet](https://leafletjs.com/) + [react-leaflet](https://react-leaflet.js.org/), ladrilhos do OpenStreetMap |
+| **Tipografia** | Space Grotesk · Inter · JetBrains Mono, via [Fontsource](https://fontsource.org/) (variáveis, `woff2`) |
+| **Imagens** | [sharp](https://sharp.pixelplumbing.com/) gerando AVIF/WebP em várias larguras |
+| **Ícones** | [lucide-react](https://lucide.dev/) (interface) e [react-icons](https://react-icons.github.io/react-icons/) (marcas) |
 | **Formulário** | [@emailjs/browser](https://www.emailjs.com/) |
-| **Qualidade / Deploy** | [ESLint](https://eslint.org/), [gh-pages](https://github.com/tschaub/gh-pages) |
+| **Qualidade / Deploy** | [ESLint 9](https://eslint.org/) (config plana), [gh-pages](https://github.com/tschaub/gh-pages) |
+
+---
+
+### 🎨 De onde vem a paleta
+
+As cores não foram inventadas na refatoração: são as do site anterior,
+recuperadas do código e promovidas a escalas completas em
+[`src/styles/tokens.css`](src/styles/tokens.css).
+
+| Âncora | Origem no site antigo | Virou |
+|---|---|---|
+| `#365B6D` | a cor mais usada (20 ocorrências): faixas de seção, cabeçalho | escala **ardósia** — superfícies |
+| `#037373` | acento (13×): legendas da galeria, botões dos gráficos | escala **river** — primária |
+| `#5A7302` | a faixa da galeria | escala **oliva** — acento de seção |
+| `#B2EBF2` | hover do menu, comentado como "tom aquático suave" | escala **aqua** — bioluminescência |
+| `#061721` · `#080412` | fim do gradiente de fundo | escala **abismo** — fundo |
+
+O gradiente de profundidade preserva as quatro paradas do original
+(`0% / 20% / 80% / 100%`), que é o que dá a leitura de mergulho — a luz da
+superfície some rápido e o fundo é longo.
+
+O site antigo também alternava a cor de fundo **por seção**. Isso não sumiu:
+virou atmosfera. `TintaDeSecao` faz a aurora do fundo assumir a cor da seção que
+está sendo lida, com a travessia acontecendo durante a rolagem — o oliva da
+galeria continua lá.
+
+Todos os pares texto/fundo dos dois temas passam WCAG AA (≥ 4.5:1).
 
 ---
 
 ## 📂 Estrutura do projeto
 
+Nomes de pastas estruturais em inglês (convenção React); **termos de domínio
+permanecem em português**, porque as chaves dos JSON gerados pelo `pipeline/`
+são PT (`especie`, `amostras`, `comprimento`, `rotulos`) e renomeá-las quebraria
+o contrato com os scripts Python.
+
 ```
 Amazon_Aquabio/
-├── index.html                  # HTML raiz (favicons, manifest, #root)
-├── vite.config.js              # Config do Vite (base: "/Amazon_Aquabio/")
-├── package.json                # Dependências e scripts
-├── public/                     # Assets estáticos servidos diretamente
-│   ├── mapa_peixes.html        # Mapa interativo da bacia amazônica (iframe)
-│   ├── images/                 # Imagens (b2..b8, logos, peixes, padrões)
-│   │   └── b8/                 # Análises geradas por amostra:
-│   │       ├── circularized/   #   mitogenoma circularizado
-│   │       ├── trna/           #   estrutura de tRNA
-│   │       ├── circos/         #   gráfico Circos
-│   │       └── coverage/       #   análise de cobertura
-│   ├── data/                   # 📊 Dados das análises interativas (gerados)
+├── index.html                  # HTML raiz (meta, OG, favicons, manifest)
+├── vite.config.js              # base "/Amazon_Aquabio/", alias @/, chunk do Plotly
+├── eslint.config.js            # ESLint 9, config plana
+├── components.json             # shadcn/ui (registries do Cult UI e Skiper UI)
+├── .env.example                # chaves do EmailJS (copie para .env.local)
+├── scripts/
+│   ├── otimizar-imagens.mjs    # PNG/JPG -> AVIF/WebP + manifesto (roda no prebuild)
+│   ├── fluxograma-metodologia.mjs # exports do draw.io -> as 5 imagens de etapa (alinhadas + véu)
+│   ├── extrair-ocorrencias.mjs # mapa_peixes.html -> data/ocorrencias.json
+│   └── conferir-arquivos.mjs   # acusa caminhos citados em especies.json e ausentes
+├── public/
+│   ├── data/                   # 📊 buscado em tempo de execução
 │   │   ├── sintenia.json       #   ordem e coordenadas gênicas, 100 amostras
 │   │   ├── rscu.json           #   RSCU por amostra + consensos por grupo
-│   │   └── tandem_repeats.json #   repetições da região controle, 32 espécies
-│   ├── docs/b8/                # Arquivos para download
-│   │   ├── fasta/              #   mitogenomas (.fa)
-│   │   ├── gens_fasta/         #   genes (.fa)
-│   │   └── NCBI/               #   metadados NCBI (.txt)
-│   ├── icons/                  # Ícones e favicons
-│   └── Fonts/                  # Fontes customizadas
-├── pipeline/                   # ⚙️ Geração dos JSON de análise (Python, stdlib)
-│   ├── build_all.py            #   roda os três builds
-│   ├── build_sintenia.py       #   *_genes.fa  -> sintenia.json
-│   ├── build_rscu.py           #   *_genes.fa  -> rscu.json
-│   ├── build_tandem_repeats.py #   tsv_tr/     -> tandem_repeats.json
-│   ├── vendor/                 #   sintenia_io / sintenia_theme (cópia marcada)
-│   └── dados_entrada/          #   TSVs de TRF e consensos de RSCU
+│   │   ├── tandem_repeats.json #   repetições da região controle, 32 espécies
+│   │   ├── ocorrencias.json    #   1136 pontos de ocorrência, 30 espécies
+│   │   └── atribuicoes.json    #   comprovantes de licença (fora do bundle JS)
+│   ├── images/                 # originais + variantes AVIF/WebP (estas, ignoradas no git)
+│   └── docs/b8/                # FASTA, genes e metadados NCBI para download
+├── pipeline/                   # ⚙️ geração dos JSON de análise (Python, stdlib)
 └── src/
-    ├── main.jsx                # Entry point: HashRouter + ChakraProvider + tema
-    ├── App.jsx                 # Layout: cabeçalho fixo, fundo, footer, LanguageProvider
-    ├── theme.js                # Tema do Chakra UI (fontes)
-    ├── fotos.json              # 🗄️ Dataset principal (34 espécies / 100 amostras)
-    ├── by_links.json           # Imagens de atribuição (base64) por espécie
-    ├── routes/
-    │   ├── home.jsx            # Página inicial (monta as seções B1..B8)
-    │   ├── contato.jsx         # Página de contato (EmailJS + mapa)
-    │   └── error-page.jsx      # Página de erro de rota
-    ├── analises/               # 📈 Análises interativas (Plotly, sob demanda)
-    │   ├── SinteniaPlot.jsx    #   posição · ordem gênica · comprimento por gene
-    │   ├── RscuPlot.jsx        #   empilhado · mapa de calor · barras por códon
-    │   ├── TandemRepeatsPlot.jsx#  mapa da região controle · cópias × extensão
-    │   ├── AbasDaAmostra.jsx   #   as 5 análises de uma amostra, em abas
-    │   ├── dados.js            #   busca e cache dos JSON de public/data/
-    │   └── tema.js             #   tinta e layout comuns às figuras
-    ├── componentes/            # Componentes compartilhados
-    │   ├── Cabecalho/          #   Header fixo + navegação + toggle de idioma
-    │   ├── Footer/             #   Rodapé
-    │   ├── LanguageContext/    #   Context de internacionalização (PT/EN)
-    │   ├── ModalZoom/          #   Modal de detalhes da espécie
-    │   ├── ButtonPersonalizado/#   Botão de navegação customizado
-    │   └── EstilosGlobais/     #   Estilos globais
-    ├── Home/                   # Seções da página inicial (blocos B1..B8)
-    │   ├── B1_Apresentacao/    #   Hero / apresentação
-    │   ├── B2_Definicao/       #   "O que é o genoma mitocondrial?"
-    │   ├── B3_Peixes/          #   Destaque de espécies
-    │   ├── B4_Mapa/            #   Mapa de distribuição
-    │   ├── B5_Metodologia/     #   Pipeline (cards + modal)
-    │   ├── B6_Comparador/      #   Ferramenta de comparação + visualizador
-    │   ├── B7_Pesquisadores/   #   Carrossel da equipe
-    │   ├── B8_Galeria/         #   Galeria + filtros
-    │   └── BX_Publicações/     #   Publicações (reservado, não ativo)
-    └── utils/
-        └── iucnUtils.js        # Mapeia status da IUCN → gradiente CSS
+    ├── main.jsx                # entry: Providers + RouterProvider
+    ├── app/                    # router, Layout, providers, secoes.js
+    ├── styles/
+    │   ├── tokens.css          # 🎨 fonte ÚNICA de cor e tipografia ("Águas Escuras")
+    │   └── globals.css         # base do documento, utilitários, movimento reduzido
+    ├── i18n/                   # pt.js · en.js · provider · contexto
+    ├── theme/                  # alternância claro/escuro
+    ├── lib/                    # utils · assets · iucn · especies · format · atribuicoes
+    ├── hooks/                  # useScrollSpy · useReducedMotion
+    ├── data/                   # especies.json · pesquisadores · metodologia · imagens.json
+    ├── components/
+    │   ├── ui/                 #   primitivos shadcn + <Figura>
+    │   ├── motion/             #   Reveal · Marquee · Contador · Caustics
+    │   └── layout/             #   Header · Footer · alternadores
+    ├── features/
+    │   ├── hero/               #   parallax de profundidade
+    │   ├── mitogenome/         #   🧬 mapa circular SVG a partir de sintenia.json
+    │   ├── stats/              #   contadores + faixa infinita de espécies
+    │   ├── map/                #   mapa React (Leaflet), carregado sob demanda
+    │   ├── methodology/        #   cena com pin (GSAP ScrollTrigger)
+    │   ├── gallery/            #   grade filtrável + detalhe em tela cheia
+    │   ├── comparator/         #   seleção de SRAs + ilha flutuante
+    │   ├── researchers/        #   equipe
+    │   └── analises/           #   📈 figuras Plotly (superfície de papel)
+    └── pages/                  # HomePage · ContactPage · ComparisonPage · NotFoundPage
 ```
 
 ---
@@ -183,7 +201,7 @@ RSCU publicado estão em [`pipeline/README.md`](pipeline/README.md).
 
 ## 🗂️ Modelo de dados
 
-O conteúdo é orientado por dados, definido em [`src/fotos.json`](src/fotos.json). Cada **espécie** contém uma
+O conteúdo é orientado por dados, definido em [`src/data/especies.json`](src/data/especies.json). Cada **espécie** contém uma
 lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arquivos gerados pelo pipeline.
 
 ```jsonc
@@ -197,15 +215,12 @@ lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arqui
   "descricao_en": "...",               // descrição (EN)
   "redlist_status": "LC",              // status IUCN: NE, DD, LC, NT, VU, EN, CR, EW, EX
   "id": 0,
-  "tagId": 2,
   "amostras": [
     {
       "id": 1,
       "sra": "ERR10768189",            // código de acesso NCBI SRA
       "path_mito_circularized": "images/b8/circularized/...png",
       "path_trna":              "images/b8/trna/...png",
-      "path_circos":            "images/b8/circos/...png",
-      "path_coverage":          "images/b8/coverage/...png",
       "path_fasta":             "docs/b8/fasta/...fa",       // download: mitogenoma
       "path_gensFasta":         "docs/b8/gens_fasta/...fa",  // download: genes
       "path_NCBI":              "docs/b8/NCBI/...txt"         // download: metadados
@@ -214,11 +229,12 @@ lista de **amostras** (`amostras`), e cada amostra referencia as imagens e arqui
 }
 ```
 
-> 📌 **Para adicionar uma espécie/amostra:** insira o objeto em `src/fotos.json` e coloque as imagens/arquivos
-> correspondentes nas pastas de `public/images/b8/...` e `public/docs/b8/...`, mantendo o padrão de nomes dos `path_*`.
+> 📌 **Para adicionar uma espécie/amostra:** insira o objeto em `src/data/especies.json`, coloque as imagens/arquivos
+> correspondentes nas pastas de `public/images/b8/...` e `public/docs/b8/...`, rode `python3 pipeline/build_all.py` e
+> `npm run imagens`.
 
-O arquivo [`src/by_links.json`](src/by_links.json) guarda as imagens de atribuição (em *base64*), associadas a
-cada espécie pelo `id`.
+O arquivo [`public/data/atribuicoes.json`](public/data/atribuicoes.json) indexa os comprovantes de licença em
+`public/images/attributions/`, associados a cada espécie pelo `id`.
 
 ---
 
@@ -226,7 +242,7 @@ cada espécie pelo `id`.
 
 ### Pré-requisitos
 
-- [Node.js](https://nodejs.org/) **18+** (recomendado LTS)
+- [Node.js](https://nodejs.org/) **20+** (recomendado LTS)
 - npm (acompanha o Node) ou outro gerenciador de pacotes
 
 ### Passo a passo
@@ -239,12 +255,22 @@ cd Amazon_Aquabio
 # 2. Instale as dependências
 npm install
 
-# 3. Inicie o servidor de desenvolvimento
+# 3. (Opcional) Configure o formulário de contato
+cp .env.example .env.local   # e preencha as chaves do EmailJS
+
+# 4. Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-A aplicação ficará disponível em **http://localhost:5173/Amazon_Aquabio/** (o caminho `/Amazon_Aquabio/` vem do
-`base` configurado em `vite.config.js`).
+A aplicação fica em **http://localhost:5173/Amazon_Aquabio/** — o caminho vem do
+`base` em `vite.config.js`, que existe porque o site é servido de um subcaminho
+do GitHub Pages.
+
+> Sem `.env.local`, tudo funciona: o formulário de contato renderiza e avisa que
+> o envio não está configurado, em vez de falhar em silêncio.
+
+> A **primeira** `npm run build` gera as variantes de imagem (~6 min, uma vez
+> só). Para adiantar isso a qualquer momento: `npm run imagens`.
 
 ---
 
@@ -252,11 +278,22 @@ A aplicação ficará disponível em **http://localhost:5173/Amazon_Aquabio/** (
 
 | Script | Descrição |
 |--------|-----------|
-| `npm run dev` | Inicia o servidor de desenvolvimento (Vite + HMR). |
-| `npm run build` | Gera a *build* de produção em `dist/`. |
-| `npm run preview` | Pré-visualiza localmente a *build* de produção. |
-| `npm run lint` | Executa o ESLint em todo o projeto. |
-| `npm run deploy` | Publica a pasta `dist/` no GitHub Pages (via `gh-pages`). |
+| `npm run dev` | Servidor de desenvolvimento (Vite + HMR). |
+| `npm run build` | *Build* de produção em `dist/`. Dispara `prebuild` antes. |
+| `npm run preview` | Pré-visualiza a *build* localmente, no subcaminho real. |
+| `npm run lint` | ESLint em todo o projeto (zero avisos tolerados). |
+| `npm test` | Testes unitários JS (`node --test`: i18n, contraste IUCN, geometria, formatação). |
+| `npm run test:pipeline` | Testes unitários Python (stdlib `unittest`) do pipeline e integridade de dados. |
+| `npm run imagens` | Gera as variantes AVIF/WebP que faltam e atualiza o manifesto. |
+| `npm run imagens:forcar` | Regera todas as variantes, mesmo as existentes. |
+| `npm run conferir-arquivos` | Acusa caminhos citados em `especies.json` e ausentes em `public/`. |
+| `npm run extrair-ocorrencias` | Reextrai `ocorrencias.json` do mapa antigo do folium. |
+| `npm run deploy` | Publica `dist/` no GitHub Pages (via `gh-pages`). |
+
+> **Sobre o `prebuild`:** ele roda `scripts/otimizar-imagens.mjs`, que converte
+> os 247 originais de `public/images/` em 924 variantes AVIF/WebP. As variantes
+> não são versionadas (55 MB), então a **primeira** *build* após clonar leva
+> ~6 min; as seguintes pulam o que já existe e custam 0,2 s.
 
 ---
 
@@ -280,36 +317,52 @@ npm run deploy   # publica dist/ na branch gh-pages
 
 O pipeline bioinformático apresentado na seção **Metodologia** do site segue cinco etapas:
 
-1. **Seleção da amostra** — espécies escolhidas por endemicidade, relevância econômica/evolutiva e baixa
-   representatividade mitogenômica no NCBI (mínimo de 3 conjuntos de dados por espécie, WGS Illumina *paired-end*).
-2. **Montagem dos mitogenomas** — pipeline [Mitomine](https://github.com/gleisonm/mitomine) com **NOVOPlasty v4.3**
-   (semente *Pygocentrus nattereri*, `NC_015840.1`), **Unicycler v0.5.0**, **BWA v0.7.12** e validação cruzada com **BLAST v2.16**.
-3. **Anotação genômica** — anotação dupla com **MitoAnnotator / MitoFish v4.03** e **MITOS2 v2.1.9** (código genético de vertebrados, RefSeq63 Metazoa).
-4. **Análises e região reguladora** — PCGs, tRNAs, rRNAs e D-loop; alinhamentos com **MAFFT v7**, estruturas de tRNA com **tRNAscan-SE v2.0** + **R2DT v24**, repetições com **Tandem Repeats Finder v4.10.0**.
-5. **Validação e controle de qualidade** — detecção de heteroplasmia/NUMTs com **NOVOPlasty v4.3.1**, RSCU com **CaiCal v1.4** + Python, verificação dos 37 genes (13 PCGs, 22 tRNAs, 2 rRNAs) e correlação de Spearman em **R v4.4.1**.
+1. **Seleção da amostra** — mineração automatizada no NCBI (E-utilities / Entrez) filtrando por `ILLUMINA`, `PAIRED` e `WGS` para espécies com lacuna no GenBank (100 mitogenomas de 34 espécies, com destaque para `PRJEB48774`).
+2. **Montagem dos mitogenomas** — pipeline [Mitomine](https://github.com/gleisonm/mitomine) em Nextflow com **NOVOPlasty v4.3** (semente *Pygocentrus nattereri*, `NC_015840.1`), validação cruzada com **BWA-MEM** + **Bedtools v2.30** + **Unicycler**, **BLAST v2.16** e *Heteroplasmy Caller*.
+3. **Anotação funcional** — anotação dupla dos 37 genes e da região controle com **MitoAnnotator / MitoFish v4.03** e **MITOS2 v2.1.9**.
+4. **Geração de primers** — desenho espécie a espécie no [Primer-BLAST](https://www.ncbi.nlm.nih.gov/tools/primer-blast/) (70–250 pb, Tm 57–63 °C) e primers de família via consenso (**MAFFT v7** + **EMBOSS Cons v6.5.7**).
+5. **Análises bioinformáticas** — filogenia por máxima verossimilhança (**MAFFT v7**, **MEGA 11**, **IQ-TREE v2.3.6**, **iTOL v6.9.1**) e suíte Python v3.12.5 para RSCU, repetições em tandem (TRF v4.10.0), sintenia, heteroplasmia, skew composicional, cobertura (**SAMtools v1.24**) e sobreposições intergênicas.
 
 ---
 
 ## 🧭 Seções do site
 
-| Bloco | Seção | Descrição |
-|-------|-------|-----------|
-| **B1** | Apresentação | Hero com a proposta do projeto. |
-| **B2** | Definição | O que é o genoma mitocondrial. |
-| **B3** | Peixes | Destaque visual das espécies. |
-| **B4** | Mapa | Distribuição das espécies na bacia amazônica. |
-| **B5** | Metodologia | Pipeline em cards interativos + modal com diagrama. |
-| **B6** | Comparador | Seleção de SRAs e visualização comparativa. |
-| **B7** | Pesquisadores | Carrossel da equipe (Lattes / LinkedIn / ORCID). |
-| **B8** | Galeria | Grade de espécies com busca e filtro por IUCN. |
+Na ordem em que aparecem. Os `id` são os mesmos de
+[`src/app/secoes.js`](src/app/secoes.js), que alimenta o menu e o *scroll-spy*.
+
+| `id` | Seção | Descrição |
+|------|-------|-----------|
+| `apresentacao` | Apresentação | Hero com parallax de profundidade. |
+| `mitogenoma` | O que é o genoma mitocondrial | Mapa circular SVG desenhado a partir de `sintenia.json`: 37 genes com posição real, fita e região controle. |
+| `estatisticas` | Números | Contadores + faixa infinita das 34 espécies. |
+| `mapa` | Mapa | 1136 pontos de ocorrência em Leaflet, com realce por espécie. |
+| `metodologia` | Metodologia | Cena com *pin*: a seção prende a tela e a rolagem percorre as 5 etapas. Cada uma tem o seu recorte do fluxograma, com o resto do diagrama sob um véu; ao fim da quinta a página volta a rolar. |
+| `galeria` | Amostras | Grade filtrável; o cartão cresce até o detalhe em tela cheia. |
+| `comparador` | Comparador | Seleção de SRAs com ilha flutuante; abre a comparação em nova aba. |
+| `pesquisadores` | Pesquisadores | A equipe (Lattes / LinkedIn / ORCID). |
+
+> A numeração `B1`–`B8` das pastas antigas foi aposentada: ela dizia a ordem de
+> criação, não o conteúdo — e já não batia com a ordem da página (a chave
+> `publicacoes` apontava para o Comparador).
 
 ---
 
 ## 🌍 Internacionalização (PT / EN)
 
-A troca de idioma é feita por um **React Context** ([`src/componentes/LanguageContext`](src/componentes/LanguageContext/index.jsx)).
-O idioma padrão é **inglês (`en`)** e cada componente mantém seus próprios textos em um objeto `texts = { pt, en }`.
-Os campos de conteúdo do dataset também são bilíngues (`nome`/`nome_en`, `descricao`/`descricao_en`).
+Todo o texto de interface vive em [`src/i18n/pt.js`](src/i18n/pt.js) e
+[`src/i18n/en.js`](src/i18n/en.js), acessado por `t("chave.pontuada")` — antes
+cada componente carregava seu próprio `texts = { pt, en }`, duplicado ~15 vezes.
+
+O provider detecta o idioma do navegador na primeira visita (português se o
+navegador estiver em português, inglês caso contrário), guarda a escolha em
+`localStorage` e mantém `<html lang>` em dia.
+
+Em desenvolvimento, o provider compara as chaves dos dois dicionários e avisa no
+console o que faltar em cada um. Não entram no i18n: as descrições da
+metodologia (são JSX, em `src/data/metodologia.jsx`), as biografias
+(`src/data/pesquisadores.js`) e os rótulos das figuras Plotly (acoplados ao
+código de cada figura). Os campos do dataset seguem bilíngues no próprio dado
+(`nome`/`nome_en`, `descricao`/`descricao_en`).
 
 ---
 
@@ -335,8 +388,11 @@ Ou utilize o formulário de contato disponível na própria aplicação.
 
 ## 📄 Licença
 
-- **Código-fonte:** licenciado sob a **[Licença MIT](LICENSE)** — uso, cópia, modificação e redistribuição livres, mantendo o aviso de copyright.
-- **Imagens das espécies:** disponibilizadas sob **[CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, com a devida atribuição aos respectivos autores (campo `by` no dataset).
+- **Código-fonte, site e dados derivados:** regidos pela **[Licença de Pesquisa Não-Comercial e Sem Treinamento de IA (v1.0)](LICENSE)**:
+  - ✅ **Permitido:** uso, cópia, reprodução, modificação e redistribuição para fins acadêmicos, educacionais e de pesquisa científica não-comercial, mantendo o aviso de copyright, a licença e a citação do projeto (`DOI: 10.5281/zenodo.20634179`).
+  - 🚫 **Proibido (Venda / Uso Comercial):** vedada a venda, licenciamento comercial ou incorporação em produtos/serviços com fins lucrativos sem autorização prévia por escrito do BioME / IMD / UFRN.
+  - 🚫 **Proibido (Treinamento de IA):** vedado o uso do código, textos, gráficos, imagens ou datasets para treinamento, ajuste fino (*fine-tuning*), destilação ou coleta automatizada (*scraping*/TDM) para modelos de Inteligência Artificial / Aprendizado de Máquina (com sinalização técnica em `public/robots.txt` e `<meta name="tdm-reservation" content="1">`).
+- **Imagens das espécies:** disponibilizadas sob **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, com a devida atribuição aos respectivos autores (campo `by` no dataset e comprovantes em `public/images/attributions/`).
 
 ---
 

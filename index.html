@@ -1,13 +1,76 @@
 <!doctype html>
-<html lang="en">
+<!--
+  lang="pt-BR" é o padrão inicial, e o provider de idioma o reescreve quando a
+  pessoa troca ou conforme a preferência salva.
+-->
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/favicon_io/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon_io/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon_io/favicon-16x16.png">
-    <link rel="manifest" href="icons/favicon_io/site.webmanifest">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noai, noimageai" />
+    <meta name="tdm-reservation" content="1" />
+
     <title>Amazon Aquabio</title>
+    <meta
+      name="description"
+      content="Plataforma de exploração da diversidade mitogenômica de peixes amazônicos: 100 mitogenomas reconstruídos de 34 espécies, com análises interativas de sintenia, uso de códons e região controle."
+    />
+    <meta name="author" content="BioME — Instituto Metrópole Digital / UFRN" />
+    <meta name="theme-color" content="#041614" />
+
+    <link rel="canonical" href="https://julio-csilva.github.io/Amazon_Aquabio/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://julio-csilva.github.io/Amazon_Aquabio/" />
+    <meta property="og:title" content="Amazon Aquabio" />
+    <meta
+      property="og:description"
+      content="100 mitogenomas de 34 espécies de peixes amazônicos, com análises interativas."
+    />
+    <meta
+      property="og:image"
+      content="https://julio-csilva.github.io/Amazon_Aquabio/images/amazon-com-fundo-branco.png"
+    />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="citation_title" content="Amazon Aquabio: Mitogenomic Diversity of Amazonian Fish" />
+    <meta name="citation_doi" content="10.5281/zenodo.20634179" />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/favicon_io/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon_io/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon_io/favicon-16x16.png" />
+    <link rel="manifest" href="icons/favicon_io/site.webmanifest" />
+
+    <!-- Aplica o tema salvo antes da primeira pintura para evitar flash escuro no tema claro. -->
+    <script>
+      (function () {
+        try {
+          if (window.localStorage.getItem("aquabio:tema") === "claro") {
+            document.documentElement.dataset.theme = "light";
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#f2f2f2");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "Amazon Aquabio — Amazonian Fish Mitogenomes",
+        "description": "100 reconstructed mitochondrial genomes from 34 Amazonian fish species, with interactive synteny, RSCU, and D-loop tandem repeat analyses.",
+        "url": "https://julio-csilva.github.io/Amazon_Aquabio/",
+        "identifier": "https://doi.org/10.5281/zenodo.20634179",
+        "license": "https://github.com/Julio-CSilva/Amazon_Aquabio/blob/main/LICENSE",
+        "creator": {
+          "@type": "Organization",
+          "name": "BioME — Bioinformatics Multidisciplinary Environment (IMD/UFRN)"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
