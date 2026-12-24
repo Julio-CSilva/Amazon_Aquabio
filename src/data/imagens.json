@@ -390,18 +390,6 @@
    "webp"
   ]
  },
- "images/b7/douglas.png.png": {
-  "largura": 470,
-  "altura": 628,
-  "larguras": [
-   200,
-   400
-  ],
-  "formatos": [
-   "avif",
-   "webp"
-  ]
- },
  "images/b7/gleison.jpg": {
   "largura": 2364,
   "altura": 3351,
@@ -2879,28 +2867,6 @@
   "larguras": [
    800,
    1600
-  ],
-  "formatos": [
-   "avif",
-   "webp"
-  ]
- },
- "images/b2/about_mitochondrial.png": {
-  "largura": 1543,
-  "altura": 1080,
-  "larguras": [
-   800
-  ],
-  "formatos": [
-   "avif",
-   "webp"
-  ]
- },
- "images/b2/about_mitocondria.png": {
-  "largura": 1543,
-  "altura": 1080,
-  "larguras": [
-   800
   ],
   "formatos": [
    "avif",

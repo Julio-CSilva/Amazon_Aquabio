@@ -1,32 +1,33 @@
 /**
- * Imagens de atribuição das fotos do acervo.
+ * Índice de comprovantes de atribuição das fotos (CC BY-NC-SA).
  *
- * São capturas de tela da página de origem de cada foto, guardadas como data
- * URL base64. Servem de comprovante da licença CC BY-NC-SA — por isso existem, e
- * por isso não podem simplesmente sumir.
- *
- * O arquivo saiu de `src/by_links.json` para `public/data/atribuicoes.json`.
- * Como estava em `src/`, os 320 KB de base64 eram importados pelo módulo da
- * galeria e entravam no bundle JavaScript: toda visita baixava 34 capturas de
- * licença, mesmo quem nunca clicasse em nenhuma. Agora são buscadas no primeiro
- * clique e ficam em cache pelo resto da sessão.
+ * As 33 imagens foram extraídas de base64 para arquivos estáticos em
+ * `public/images/attributions/<id>.jpg`, reduzindo `atribuicoes.json` de 319 KB
+ * para ~4 KB e eliminando `atob()`, vazamentos de Blob e bloqueio de popups
+ * após `await fetch`.
  */
+import { asset } from "@/lib/assets";
 
 const URL_DADOS = `${import.meta.env.BASE_URL}data/atribuicoes.json`;
 
 let promessa = null;
+let indicePorId = null;
 
-/** Busca o índice de atribuições uma vez por sessão. */
-function carregar() {
+/** Carrega o índice de atribuições uma única vez por sessão. */
+export function carregarAtribuicoes() {
     if (!promessa) {
         promessa = fetch(URL_DADOS)
             .then((resposta) => {
                 if (!resposta.ok) throw new Error(`atribuicoes.json: ${resposta.status}`);
                 return resposta.json();
             })
+            .then((entradas) => {
+                indicePorId = new Map(
+                    entradas.map((item) => [Number(item.id), item.path || null]),
+                );
+                return indicePorId;
+            })
             .catch((erro) => {
-                // Uma falha não pode ficar em cache: o próximo clique precisa
-                // poder tentar de novo.
                 promessa = null;
                 throw erro;
             });
@@ -34,33 +35,24 @@ function carregar() {
     return promessa;
 }
 
-/**
- * Abre a atribuição de uma espécie numa aba nova.
- *
- * Converte a data URL em Blob antes de abrir. `window.open` direto numa data URL
- * é bloqueado pelos navegadores desde que passaram a tratá-la como navegação de
- * origem opaca — o Blob tem origem própria e abre normalmente.
- *
- * @param {number} id O `id` da espécie em `especies.json`.
- */
+/** Retorna a URL pronta do comprovante (ou null) se o índice já estiver carregado. */
+export function urlAtribuicaoEmCache(id) {
+    if (!indicePorId) return undefined;
+    const caminho = indicePorId.get(Number(id));
+    return caminho ? asset(caminho) : null;
+}
+
+/** Busca o caminho do comprovante para uma espécie e devolve URL pública ou null. */
+export async function resolverUrlAtribuicao(id) {
+    const mapa = await carregarAtribuicoes();
+    const caminho = mapa.get(Number(id));
+    return caminho ? asset(caminho) : null;
+}
+
+/** Abre o comprovante numa aba nova com `noopener,noreferrer`. */
 export async function abrirAtribuicao(id) {
-    const entradas = await carregar();
-    const entrada = entradas.find((item) => item.id === id);
-    if (!entrada?.links) return false;
-
-    const [cabecalho, base64] = entrada.links.split(",");
-    const mime = /data:(.*);base64/.exec(cabecalho)?.[1] ?? "image/jpeg";
-
-    const binario = atob(base64);
-    const bytes = new Uint8Array(binario.length);
-    for (let i = 0; i < binario.length; i += 1) {
-        bytes[i] = binario.charCodeAt(i);
-    }
-
-    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-    window.open(url, "_blank", "noopener");
-    // Sem isto, cada abertura vaza um Blob pelo resto da sessão. O atraso dá
-    // tempo da aba nova ler a URL antes de ela ser invalidada.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    const url = await resolverUrlAtribuicao(id);
+    if (!url) return false;
+    window.open(url, "_blank", "noopener,noreferrer");
     return true;
 }

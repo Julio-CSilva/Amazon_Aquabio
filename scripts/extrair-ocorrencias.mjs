@@ -15,7 +15,7 @@
  */
 import { readFile, writeFile } from "node:fs/promises";
 
-const ENTRADA = "public/mapa_peixes.html";
+const ENTRADA = ".dev/mapa_peixes.html";
 const SAIDA = "public/data/ocorrencias.json";
 
 const html = await readFile(ENTRADA, "utf8");

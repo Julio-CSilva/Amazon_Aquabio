@@ -43,7 +43,6 @@ const ALVOS = [
     { dir: "images/b7", larguras: [200, 400] }, // retratos, exibidos a 80 px
     { dir: "images/b8/circularized", larguras: [800, 1600] },
     { dir: "images/b8/trna", larguras: [800, 1600] },
-    { dir: "images/b2", larguras: [800, 1600] },
     { dir: "images/b5", larguras: [960, 1920] },
 ];
 
@@ -59,7 +58,7 @@ const QUALIDADE = {
 };
 
 const ehDiagrama = (caminho) =>
-    caminho.includes("/b8/") || caminho.includes("/b2/") || caminho.includes("/b5/");
+    caminho.includes("/b8/") || caminho.includes("/b5/");
 
 /** Lista recursiva de imagens sob um diretório. */
 async function listar(dir) {
@@ -94,13 +93,17 @@ async function processar(arquivo, larguras) {
     const uteis = larguras.filter((l) => l <= meta.width);
     if (uteis.length === 0) uteis.push(meta.width);
 
+    const origemStat = await stat(arquivo);
     const geradas = [];
     for (const largura of uteis) {
         for (const formato of FORMATOS) {
             const saida = join(RAIZ, variante(relativo, largura, formato));
             if (!FORCAR && existsSync(saida)) {
-                geradas.push({ largura, formato });
-                continue;
+                const saidaStat = await stat(saida);
+                if (saidaStat.mtimeMs >= origemStat.mtimeMs) {
+                    geradas.push({ largura, formato });
+                    continue;
+                }
             }
             // O método é escolhido em tempo de execução (`.avif()` ou
             // `.webp()`), então a chamada é encadeada em duas etapas: um

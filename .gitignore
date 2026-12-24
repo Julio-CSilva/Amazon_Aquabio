@@ -35,6 +35,7 @@ dist-ssr
 # execução — sem nenhum aviso no build.
 /data/
 /poster/
+/.dev/
 
 # pipeline/ é Python
 __pycache__/
